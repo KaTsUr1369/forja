@@ -1,0 +1,154 @@
+{
+ "rates": [
+  10,
+  10,
+  10,
+  10
+ ],
+ "coinN": [
+  "Bronze",
+  "Prata",
+  "Ouro",
+  "Diamante",
+  "Netherite"
+ ],
+ "mats": [
+  {
+   "n": "Couro",
+   "c": 0,
+   "m": 1,
+   "f": 0,
+   "u": -1
+  },
+  {
+   "n": "Ouro",
+   "c": 0,
+   "m": 2,
+   "f": 0,
+   "u": -1
+  },
+  {
+   "n": "Chainmail",
+   "c": 0,
+   "m": 3,
+   "f": 0,
+   "u": -1
+  },
+  {
+   "n": "Ferro",
+   "c": 1,
+   "m": 2,
+   "f": 0,
+   "u": -1
+  },
+  {
+   "n": "Diamante",
+   "c": 1,
+   "m": 5,
+   "f": 0,
+   "u": 5
+  },
+  {
+   "n": "Netherite",
+   "c": 3,
+   "m": 1.05,
+   "f": 1,
+   "u": -1
+  }
+ ],
+ "quals": [
+  {
+   "n": "Bem forjado",
+   "p": 0
+  },
+  {
+   "n": "Refinado",
+   "p": 25
+  },
+  {
+   "n": "Perfeito",
+   "p": 50
+  },
+  {
+   "n": "Obra-prima",
+   "p": 100
+  }
+ ],
+ "setDisc": 25,
+ "round": "up",
+ "items": [
+  {
+   "n": "Capacete",
+   "q": 5,
+   "a": 1,
+   "g": "Armadura"
+  },
+  {
+   "n": "Peitoral",
+   "q": 8,
+   "a": 1,
+   "g": "Armadura"
+  },
+  {
+   "n": "Calça",
+   "q": 7,
+   "a": 1,
+   "g": "Armadura"
+  },
+  {
+   "n": "Bota",
+   "q": 4,
+   "a": 1,
+   "g": "Armadura"
+  },
+  {
+   "n": "Espada",
+   "q": 2,
+   "a": 0,
+   "g": "Arma"
+  },
+  {
+   "n": "Machado",
+   "q": 3,
+   "a": 0,
+   "g": "Ferramenta"
+  },
+  {
+   "n": "Picareta",
+   "q": 3,
+   "a": 0,
+   "g": "Ferramenta"
+  },
+  {
+   "n": "Pá",
+   "q": 1,
+   "a": 0,
+   "g": "Ferramenta"
+  },
+  {
+   "n": "Enxada",
+   "q": 2,
+   "a": 0,
+   "g": "Ferramenta"
+  },
+  {
+   "n": "Escudo",
+   "q": 1,
+   "a": 0,
+   "g": "Arma"
+  }
+ ],
+ "uniqs": [
+  {
+   "n": "Tridente",
+   "v": 5,
+   "c": 3
+  },
+  {
+   "n": "Elytra",
+   "v": 2,
+   "c": 4
+  }
+ ],
+ "notes": ""
+}
