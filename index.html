@@ -63,6 +63,7 @@ h2{font-size:22px;margin-bottom:12px}h3{font-size:17px;margin:20px 0 8px}
 .hint{color:var(--mut);font-size:14px;margin:4px 0 10px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
 .res{position:sticky;top:16px}
+.xd{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mut);margin:0 0 14px;white-space:nowrap}.xd input{width:110px}
 .total{font-size:clamp(38px,5.5vw,56px);font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .stacks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:18px 0 8px}
 .stk{display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -120,6 +121,7 @@ th{font-size:13px;color:var(--mut);font-weight:600}
  </div>
  <aside class="card res" aria-live="polite">
   <h2>Total</h2>
+  <label class="xd">Desconto no pedido (%)<input type="number" id="xDisc" min="0" max="100" step="any" placeholder="0" inputmode="decimal"></label>
   <div class="total" id="total">0</div>
   <div class="hint" id="totalSub"></div>
   <div class="stacks" id="stacks"></div>
@@ -305,15 +307,17 @@ const renderLines=()=>{$('#lines').innerHTML=order.length?order.map(lineHtml).jo
 const prices=()=>order.forEach((L,i)=>{const e=document.getElementById('pr'+i),d=document.getElementById('dt'+i);if(e)e.innerHTML=priceHtml(L);if(d)d.innerHTML=detHtml(L)});
 function result(){
  let tot=0,full=0;for(const L of order){const c=calc(L);tot+=rnd(c.b);full+=rnd(c.full)}
+ const sub=tot;if(xd>0){tot=rnd(sub*(1-xd/100))}
  $('#total').textContent=fmt(tot)+' '+ab(0);
  $('#totalSub').textContent=`= ${fmt(tot/cv[1])} ${cfg.coinN[1]} · ${mix(tot)}`;
  const parts=cv.map((_,i)=>cv.length-1-i).map(c=>({c,n:0}));split(tot).forEach(([n,c])=>{parts.find(p=>p.c===c).n=n});
  $('#stacks').style.gridTemplateColumns=`repeat(${parts.length},minmax(0,1fr))`;
  $('#stacks').innerHTML=parts.map(p=>`<div class="stk"><div class="pile">${`<i class="coin" style="background:${COL[p.c]||'#888'}"></i>`.repeat(Math.min(Math.ceil(p.n),10))}</div><b>${fmt(p.n)}</b><span>${esc(cfg.coinN[p.c])}</span></div>`).join('');
  $('#eq').innerHTML='<dt style="grid-column:1/3;color:var(--ink);font-weight:600">Ou tudo em uma moeda</dt>'+cv.map((_,c)=>`<dt>${esc(cfg.coinN[c])}</dt><dd>${fmt(tot/cv[c])}</dd>`).join('');
- $('#savings').textContent=full>tot?`Desconto de armadura completa: −${mix(full-tot)} (sem desconto: ${mix(full)}).`:'';
- saveOrder();return{tot};
+ $('#savings').textContent=[full>sub?`Desconto de armadura completa: −${mix(full-sub)}.`:'',xd>0?`Desconto de ${fmt(xd)}% no pedido: −${mix(sub-tot)} (antes: ${mix(sub)}).`:''].filter(Boolean).join(' ');
+ saveOrder();return{tot,sub};
 }
+let xd=Math.min(100,Math.max(0,num(load('forja-xd',0))));
 const refresh=lines=>{calcCv();lines?renderLines():prices();result()};
 
 $('#lines').addEventListener('change',e=>{const t=e.target,i=t.dataset.i,f=t.dataset.f;if(i==null)return;const L=order[i];
@@ -323,11 +327,13 @@ $('#lines').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!=null
 $('#addItem').onclick=()=>{const m=Math.min(2,cfg.mats.length-1);order.push({k:'item',i:firstAvail(m),m,q:0,n:1,up:0});refresh(1)};
 $('#addSet').onclick=()=>{order.push({k:'set',m:Math.min(2,cfg.mats.length-1),q:0,n:1,up:0});refresh(1)};
 $('#addUniq').onclick=()=>{if(!cfg.uniqs.length)return toast('Nenhum item único cadastrado');order.push({k:'uniq',i:0,n:1});refresh(1)};
-$('#clear').onclick=()=>{order=[];refresh(1)};
-$('#copyQuote').onclick=()=>{const{tot}=result();
+$('#clear').onclick=()=>{order=[];xd=0;$('#xDisc').value='';store('forja-xd',0);refresh(1)};
+if(xd)$('#xDisc').value=xd;
+$('#xDisc').addEventListener('input',e=>{xd=Math.min(100,Math.max(0,num(e.target.value)));store('forja-xd',xd);result()});
+$('#copyQuote').onclick=()=>{const{tot,sub}=result();
  const ls=order.map(L=>{let nm;if(L.k==='uniq')nm=cfg.uniqs[L.i]?.n;else nm=(L.k==='set'?'Armadura completa':cfg.items[L.i]?.n)+' de '+cfg.mats[L.m]?.n+(L.up&&canUp(L)?' + upgrade '+cfg.mats[cfg.mats[L.m].u].n:'')+' ('+cfg.quals[L.q]?.n+')';
   const c=calc(L);return`${L.n}x ${nm}: ${mix(rnd(c.b))}`+(c.b2?` (${cfg.mats[L.m].n} ${mix(c.b1)} + upgrade ${mix(c.b2)})`:'')});
- navigator.clipboard.writeText(ls.join('\n')+`\nTotal: ${mix(tot)}`).then(()=>toast('Orçamento copiado'),()=>toast('Não foi possível copiar'))};
+ navigator.clipboard.writeText(ls.join('\n')+(xd>0?`\nDesconto: ${fmt(xd)}% (−${mix(sub-tot)})`:'')+`\nTotal: ${mix(tot)}`).then(()=>toast('Orçamento copiado'),()=>toast('Não foi possível copiar'))};
 
 /* ---------- Tabela (só dono) ---------- */
 const cs=c=>cfg.coinN.map((n,i)=>`<option value="${i}"${i==c?' selected':''}>${esc(n)}</option>`).join('');
