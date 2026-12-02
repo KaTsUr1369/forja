@@ -78,7 +78,21 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:5px;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-size:13px;color:var(--mut);font-weight:600}
 .num{width:84px}
-.scroll{overflow-x:auto}.tall{max-height:520px;overflow-y:auto}
+.scroll{overflow-x:auto}.tall{max-height:70vh;overflow-y:auto}
+#v-tabela .full{grid-column:1/-1}
+@media(min-width:641px){
+ #mats,#items{width:auto;min-width:100%}
+ #mats th,#items th,#mats td,#items td{white-space:nowrap;padding:6px 8px}
+ #mats input[data-k=n],#items input[data-k=n]{min-width:190px}
+ #mats input[data-k=g],#items input[data-k=g]{min-width:150px}
+ #mats select,#uniqs select,#shields select{min-width:130px}
+ #uniqs input[data-k=n],#shields input[data-k=n]{min-width:150px}
+ #items th:nth-child(n+3),#items td:nth-child(n+3){text-align:center}
+ #items td:first-child,#items th:first-child{position:sticky;left:0;z-index:1;background:var(--card)}
+ #items thead th{position:sticky;top:0;z-index:2;background:var(--card)}
+ #items thead th:first-child{z-index:3}
+ #items tbody tr:hover td{background:var(--soft)}
+}
 .empty{padding:28px 0;text-align:center;color:var(--mut)}
 .notes{white-space:pre-wrap}
 .share{background:light-dark(#e3f6ec,#12301f);border:1px solid light-dark(#b7e4cb,#1f5134);border-radius:12px;padding:14px 16px;margin-bottom:20px}
@@ -114,6 +128,7 @@ th{font-size:13px;color:var(--mut);font-weight:600}
   <div class="row">
    <button class="btn" id="addItem">+ Item</button>
    <button class="btn ghost" id="addSet">+ Armadura completa</button>
+   <button class="btn ghost" id="addShield">+ Escudo</button>
    <button class="btn ghost" id="addUniq">+ Item único</button>
    <button class="btn ghost" id="clear">Limpar</button>
   </div>
@@ -133,7 +148,7 @@ th{font-size:13px;color:var(--mut);font-weight:600}
 
 <section id="v-tabela" hidden>
  <div class="cols">
-  <div class="card"><h2>Materiais</h2>
+  <div class="card full"><h2>Materiais</h2>
    <p class="hint">Categoria agrupa os materiais no cardápio (ex.: Vanilla, nome do mod) — digite um nome novo para criar outra. Preço de 1 unidade = moeda × multiplicador. “Qtd fixa” troca o Q do item (Netherite = 1 lingote por peça). “Upgrade” faz aparecer a caixa de upgrade.</p>
    <div class="scroll"><table id="mats" class="stack"></table></div>
    <div class="row"><button class="btn ghost" id="addMat">+ Material</button></div>
@@ -146,18 +161,22 @@ th{font-size:13px;color:var(--mut);font-weight:600}
    <label style="display:block;margin-top:10px">Frações de Bronze
     <select id="round"><option value="up">Arredondar para cima</option><option value="near">Para o mais próximo</option><option value="down">Para baixo</option><option value="none">Não arredondar</option></select></label>
   </div>
- </div>
- <div class="cols mt">
-  <div class="card"><h2>Itens</h2>
-   <p class="hint">Q = quantidade de material da receita. Marque “Conjunto” nas peças da armadura completa e, nas colunas de material, em quais materiais o item existe.</p>
-   <input type="search" id="itSearch" placeholder="Buscar item ou categoria…" aria-label="Buscar item">
-   <div class="scroll tall" style="margin-top:10px"><table id="items" class="stack"></table></div>
-   <div class="row"><button class="btn ghost" id="addIt">+ Item</button></div>
-  </div>
   <div class="card"><h2>Itens únicos</h2>
    <p class="hint">Preço fixo, sem material. Tridente e Elytra são só exemplos.</p>
    <div class="scroll"><table id="uniqs" class="stack"></table></div>
    <div class="row"><button class="btn ghost" id="addUq">+ Item único</button></div>
+   <h3>Escudos</h3>
+   <p class="hint">Lista própria só de escudos, com preço fixo (vanilla e de mods).</p>
+   <div class="scroll"><table id="shields" class="stack"></table></div>
+   <div class="row"><button class="btn ghost" id="addSh">+ Escudo</button></div>
+  </div>
+ </div>
+ <div class="cols mt">
+  <div class="card full"><h2>Itens</h2>
+   <p class="hint">Q = quantidade de material da receita. Marque “Conjunto” nas peças da armadura completa e, nas colunas de material, em quais materiais o item existe.</p>
+   <input type="search" id="itSearch" placeholder="Buscar item ou categoria…" aria-label="Buscar item">
+   <div class="scroll tall" style="margin-top:10px"><table id="items" class="stack"></table></div>
+   <div class="row"><button class="btn ghost" id="addIt">+ Item</button></div>
   </div>
  </div>
  <div class="card mt"><h2>Cardápio em HTML (sem conta Claude)</h2>
@@ -187,14 +206,14 @@ th{font-size:13px;color:var(--mut);font-weight:600}
 
 <script>
 {
-const EMBED={"cfg":{"rates":[10,10,10,10],"coinN":["Bronze","Prata","Ouro","Diamante","Netherite"],"mats":[{"n":"Couro","c":0,"m":1,"f":0,"u":-1,"g":"Vanilla"},{"n":"Ouro","c":0,"m":2,"f":0,"u":-1,"g":"Vanilla"},{"n":"Ferro","c":1,"m":2,"f":0,"u":-1,"g":"Vanilla"},{"n":"Diamante","c":1,"m":5,"f":0,"u":4,"g":"Vanilla"},{"n":"Netherite","c":3,"m":1.05,"f":1,"u":-1,"g":"Vanilla"}],"quals":[{"n":"Bem forjado","p":0},{"n":"Refinado","p":25},{"n":"Perfeito","p":50},{"n":"Obra-prima","p":100}],"setDisc":25,"round":"up","items":[{"n":"Capacete","q":5,"a":1,"g":"Armadura","no":[]},{"n":"Peitoral","q":8,"a":1,"g":"Armadura","no":[]},{"n":"Calça","q":7,"a":1,"g":"Armadura","no":[]},{"n":"Bota","q":4,"a":1,"g":"Armadura","no":[]},{"n":"Espada","q":2,"a":0,"g":"Arma","no":[0]},{"n":"Escudo","q":1,"a":0,"g":"Arma","no":[0,1,3,4]},{"n":"Machado","q":3,"a":0,"g":"Ferramenta","no":[0]},{"n":"Picareta","q":3,"a":0,"g":"Ferramenta","no":[0]},{"n":"Pá","q":1,"a":0,"g":"Ferramenta","no":[0]},{"n":"Enxada","q":2,"a":0,"g":"Ferramenta","no":[0]}],"uniqs":[{"n":"Tridente","v":5,"c":3},{"n":"Elytra","v":2,"c":4}],"notes":""},"at":null,"remote":"precos.json"};
+const EMBED={"cfg":{"rates":[10,10,10,10],"coinN":["Bronze","Prata","Ouro","Diamante","Netherite"],"mats":[{"n":"Couro","c":0,"m":1,"f":0,"u":-1,"g":"Vanilla"},{"n":"Ouro","c":0,"m":2,"f":0,"u":-1,"g":"Vanilla"},{"n":"Ferro","c":1,"m":2,"f":0,"u":-1,"g":"Vanilla"},{"n":"Diamante","c":1,"m":5,"f":0,"u":4,"g":"Vanilla"},{"n":"Netherite","c":3,"m":1.05,"f":1,"u":-1,"g":"Vanilla"}],"quals":[{"n":"Bem forjado","p":0},{"n":"Refinado","p":25},{"n":"Perfeito","p":50},{"n":"Obra-prima","p":100}],"setDisc":25,"round":"up","items":[{"n":"Capacete","q":5,"a":1,"g":"Armadura","no":[]},{"n":"Peitoral","q":8,"a":1,"g":"Armadura","no":[]},{"n":"Calça","q":7,"a":1,"g":"Armadura","no":[]},{"n":"Bota","q":4,"a":1,"g":"Armadura","no":[]},{"n":"Espada","q":2,"a":0,"g":"Arma","no":[0]},{"n":"Machado","q":3,"a":0,"g":"Ferramenta","no":[0]},{"n":"Picareta","q":3,"a":0,"g":"Ferramenta","no":[0]},{"n":"Pá","q":1,"a":0,"g":"Ferramenta","no":[0]},{"n":"Enxada","q":2,"a":0,"g":"Ferramenta","no":[0]}],"uniqs":[{"n":"Tridente","v":5,"c":3},{"n":"Elytra","v":2,"c":4}],"shields":[{"n":"Escudo","v":2,"c":1}],"notes":""},"at":null,"remote":"precos.json"};
 const DEF={rates:[10,10,10,10],coinN:['Bronze','Prata','Ouro','Diamante','Netherite'],
  mats:[{n:'Couro',c:0,m:1,f:0,u:-1,g:'Vanilla'},{n:'Ouro',c:0,m:2,f:0,u:-1,g:'Vanilla'},{n:'Ferro',c:1,m:2,f:0,u:-1,g:'Vanilla'},{n:'Diamante',c:1,m:5,f:0,u:4,g:'Vanilla'},{n:'Netherite',c:3,m:1.05,f:1,u:-1,g:'Vanilla'}],
  quals:[{n:'Bem forjado',p:0},{n:'Refinado',p:25},{n:'Perfeito',p:50},{n:'Obra-prima',p:100}],
  setDisc:25,round:'up',
  items:[{n:'Capacete',q:5,a:1,g:'Armadura',no:[]},{n:'Peitoral',q:8,a:1,g:'Armadura',no:[]},{n:'Calça',q:7,a:1,g:'Armadura',no:[]},{n:'Bota',q:4,a:1,g:'Armadura',no:[]},
-  {n:'Espada',q:2,a:0,g:'Arma',no:[0]},{n:'Escudo',q:1,a:0,g:'Arma',no:[0,1,3,4]},{n:'Machado',q:3,a:0,g:'Ferramenta',no:[0]},{n:'Picareta',q:3,a:0,g:'Ferramenta',no:[0]},{n:'Pá',q:1,a:0,g:'Ferramenta',no:[0]},{n:'Enxada',q:2,a:0,g:'Ferramenta',no:[0]}],
- uniqs:[{n:'Tridente',v:5,c:3},{n:'Elytra',v:2,c:4}],notes:''};
+  {n:'Espada',q:2,a:0,g:'Arma',no:[0]},{n:'Machado',q:3,a:0,g:'Ferramenta',no:[0]},{n:'Picareta',q:3,a:0,g:'Ferramenta',no:[0]},{n:'Pá',q:1,a:0,g:'Ferramenta',no:[0]},{n:'Enxada',q:2,a:0,g:'Ferramenta',no:[0]}],
+ uniqs:[{n:'Tridente',v:5,c:3},{n:'Elytra',v:2,c:4}],shields:[{n:'Escudo',v:2,c:1}],notes:''};
 const COL=['#c47a3a','#c9ced6','#e8c03a','#3fd6c9','#4a4247','#9b6bd6','#d65b5b'];
 const $=s=>document.querySelector(s),clone=o=>JSON.parse(JSON.stringify(o));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -211,13 +230,15 @@ function sanitize(c){
  o.mats.forEach(m=>{m.u=Math.trunc(m.u);if(!(m.u>=0&&m.u<o.mats.length))m.u=-1});
  if(Array.isArray(c.quals))o.quals=c.quals.map(q=>({n:String(q.n??''),p:num(q.p)}));
  if(Array.isArray(c.items))o.items=c.items.map(x=>({n:String(x.n??''),q:Math.max(0,num(x.q)),a:x.a?1:0,g:String(x.g??''),no:Array.isArray(x.no)?[...new Set(x.no.map(v=>Math.trunc(num(v,-1))))].filter(v=>v>=0&&v<o.mats.length):[]}));
- if(Array.isArray(c.uniqs))o.uniqs=c.uniqs.map(u=>({n:String(u.n??''),v:Math.max(0,num(u.v)),c:ix(u.c,nc)}));
+ const fx=a=>a.map(u=>({n:String(u.n??''),v:Math.max(0,num(u.v)),c:ix(u.c,nc)}));
+ if(Array.isArray(c.uniqs))o.uniqs=fx(c.uniqs);
+ if(Array.isArray(c.shields))o.shields=fx(c.shields);else o.items=o.items.filter(x=>x.n.trim().toLowerCase()!=='escudo');
  o.setDisc=Math.min(100,Math.max(0,num(c.setDisc,25)));
  o.round=['up','near','down','none'].includes(c.round)?c.round:'up';
  o.notes=String(c.notes??'');return o;
 }
-let cfg=EMBED?sanitize(EMBED.cfg):sanitize(load('forja-cfg3',DEF));
-let order=load('forja-order3',[{k:'set',m:3,q:0,n:1,up:1},{k:'item',i:4,m:2,q:2,n:1,up:0}]);
+let cfg=EMBED?sanitize(EMBED.cfg):sanitize(load('forja-cfg4',DEF));
+let order=load('forja-order4',[{k:'set',m:3,q:0,n:1,up:1},{k:'item',i:4,m:2,q:2,n:1,up:0}]);
 let cv=[];const calcCv=()=>{cv=[1];cfg.rates.forEach((r,i)=>cv.push(cv[i]*r))};
 const fmt=n=>(+(+n).toFixed(2)).toLocaleString('pt-BR');
 const rnd=v=>{const r=cfg.round;return r==='up'?Math.ceil(v-1e-9):r==='down'?Math.floor(v+1e-9):r==='near'?Math.round(v):v};
@@ -229,13 +250,14 @@ const mix=v=>{const p=split(v);return p.length?joinE(p.map(([n,c])=>fmt(n)+' '+c
 const short=v=>{const p=split(rnd(v));return p.length?joinE(p.map(([n,c])=>fmt(n)+ab(c))):'0'};
 const avail=(x,mi)=>!!x&&!(x.no||[]).includes(+mi);
 const firstAvail=mi=>{const i=cfg.items.findIndex(x=>avail(x,mi));return i<0?0:i};
-const canUp=L=>L.k!=='uniq'&&cfg.mats[L.m]&&cfg.mats[cfg.mats[L.m].u];
+const FIX={uniq:'uniqs',shield:'shields'},isFix=L=>!!FIX[L.k];
+const canUp=L=>!isFix(L)&&cfg.mats[L.m]&&cfg.mats[cfg.mats[L.m].u];
 
 /* ---------- Estado: dono x cliente, sincronização ---------- */
 let isOwner=false,db=null,ref=null,lastLocal=0,writing=false,again=false,pT,live=false;
 const setSt=(t,c)=>{$('#stTxt').textContent=t;$('#dot').className='dot '+(c||'')};
-const saveOrder=()=>store('forja-order3',order);
-function cfgChanged(){lastLocal=Date.now();store('forja-cfg3',cfg);dirty=1;
+const saveOrder=()=>store('forja-order4',order);
+function cfgChanged(){lastLocal=Date.now();store('forja-cfg4',cfg);dirty=1;
  if(isOwner&&ref){clearTimeout(pT);setSt('Salvando…','warn');pT=setTimeout(push,700)}}
 async function push(){if(writing){again=true;return}writing=true;
  try{await ref.set({cfg:clone(cfg),updatedAt:new Date().toISOString()});setSt('Salvo e publicado para os clientes','on')}
@@ -245,7 +267,7 @@ async function push(){if(writing){again=true;return}writing=true;
 /* ---------- Cálculo ---------- */
 const pieceBase=(mt,p)=>(mt.f>0?mt.f:p.q)*mt.m*cv[mt.c];
 function calc(L){
- if(L.k==='uniq'){const u=cfg.uniqs[L.i];const b=u?u.v*cv[u.c]*L.n:0;return{b,full:b}}
+ if(isFix(L)){const u=cfg[FIX[L.k]][L.i];const b=u?u.v*cv[u.c]*L.n:0;return{b,full:b}}
  const m=cfg.mats[L.m],ql=cfg.quals[L.q];if(!m||!ql)return{b:0,full:0};
  const pcs=L.k==='set'?cfg.items.filter(x=>x.a&&avail(x,L.m)):[cfg.items[L.i]].filter(Boolean);
  const base=mt=>pcs.reduce((s,p)=>s+pieceBase(mt,p),0);
@@ -275,8 +297,9 @@ function renderMenu(){
    <div class="scroll"><table class="mt-tab"><thead><tr><th>Item</th>${qh}</tr></thead><tbody>${rows}</tbody></table></div></article>`};
  const mg={};cfg.mats.forEach((m,mi)=>{const h=card(m,mi);if(h)(mg[m.g||'Outros']??=[]).push(h)});
  const cards=Object.entries(mg).map(([g,hs])=>`<h2 class="mcat">${esc(g)}</h2><div class="menu">${hs.join('')}</div>`).join('');
+ const fxCard=(t,arr)=>{const l=arr.filter(u=>!q||u.n.toLowerCase().includes(q));return l.length?`<h2 class="mcat">${t}</h2><div class="menu"><article class="card"><table class="mt-tab"><tbody>${l.map(u=>`<tr><td>${esc(u.n)}</td><td>${esc(mix(u.v*cv[u.c]))}</td></tr>`).join('')}</tbody></table></article></div>`:''};
  const uq=cfg.uniqs.filter(u=>!q||u.n.toLowerCase().includes(q));
- const ucard=uq.length?`<h2 class="mcat">Itens únicos</h2><div class="menu"><article class="card"><table class="mt-tab"><tbody>${uq.map(u=>`<tr><td>${esc(u.n)}</td><td>${esc(mix(u.v*cv[u.c]))}</td></tr>`).join('')}</tbody></table></article></div>`:'';
+ const ucard=fxCard('Escudos',cfg.shields)+fxCard('Itens únicos',cfg.uniqs);
  $('#menu').innerHTML=(cards+ucard)||'<div class="empty">Nada encontrado.</div>';
 }
 
@@ -287,7 +310,7 @@ const matOpts=sel=>{const gs={};cfg.mats.forEach((m,i)=>(gs[m.g||'Outros']??=[])
 const itemOpts=(sel,mi)=>{const gs={};cfg.items.forEach((x,i)=>{if(avail(x,mi))(gs[x.g||'Outros']??=[]).push(i)});
  return Object.entries(gs).map(([g,ix])=>`<optgroup label="${esc(g)}">${ix.map(i=>`<option value="${i}"${i==sel?' selected':''}>${esc(cfg.items[i].n)}</option>`).join('')}</optgroup>`).join('')};
 const priceHtml=L=>{const v=rnd(calc(L).b);return`${fmt(v/cv[1])} ${esc(ab(1))}<small>${fmt(v)} ${esc(ab(0))}</small>`};
-const detHtml=L=>{if(L.k==='uniq')return'';const c=calc(L),m=cfg.mats[L.m];if(!m)return'';
+const detHtml=L=>{if(isFix(L))return'';const c=calc(L),m=cfg.mats[L.m];if(!m)return'';
  const p=[`<span>${esc(m.n)}: <b>${esc(mix(c.b1))}</b></span>`];
  if(c.b2)p.push(`<span class="u">Upgrade ${esc(cfg.mats[m.u].n)}: <b>+${esc(mix(c.b2))}</b></span>`);
  if(c.q)p.push(`<span>${esc(cfg.quals[L.q].n)}: <b>+${esc(mix(c.q))}</b></span>`);
@@ -295,14 +318,14 @@ const detHtml=L=>{if(L.k==='uniq')return'';const c=calc(L),m=cfg.mats[L.m];if(!m
  return p.length>1?p.join(''):''};
 function lineHtml(L,i){
  let a,b,c;
- if(L.k==='uniq'){a=`<select data-i="${i}" data-f="i" aria-label="Item único">${opt(cfg.uniqs,L.i,u=>u.n)}</select>`;b='<span class="tag">Item único</span>';c='<span></span>'}
+ if(isFix(L)){const sh=L.k==='shield';a=`<select data-i="${i}" data-f="i" aria-label="${sh?'Escudo':'Item único'}">${opt(cfg[FIX[L.k]],L.i,u=>u.n)}</select>`;b=`<span class="tag">${sh?'Escudo':'Item único'}</span>`;c='<span></span>'}
  else{a=L.k==='set'?`<div><b>Armadura completa</b><div class="tag">−${fmt(cfg.setDisc)}% no total</div></div>`:`<select data-i="${i}" data-f="i" aria-label="Item">${itemOpts(L.i,L.m)}</select>`;
   b=`<select data-i="${i}" data-f="m" aria-label="Material">${matOpts(L.m)}</select>`;
   c=`<select data-i="${i}" data-f="q" aria-label="Qualidade">${opt(cfg.quals,L.q,x=>x.n+(x.p?' +'+x.p+'%':''))}</select>`}
  const up=canUp(L)?`<label class="upg"><input type="checkbox" data-i="${i}" data-f="up"${L.up?' checked':''}> Upgrade de ${esc(cfg.mats[cfg.mats[L.m].u].n)}</label>`:'';
  return`<div class="line"><div class="it">${a}</div>${b}${c}<input type="number" min="1" value="${L.n}" data-i="${i}" data-f="n" aria-label="Quantidade"><div class="pr" id="pr${i}">${priceHtml(L)}</div><button class="x" data-del="${i}" aria-label="Remover">×</button>${up}<div class="det" id="dt${i}">${detHtml(L)}</div></div>`;
 }
-const fixOrderAll=()=>{order=order.filter(L=>L&&(L.k==='uniq'?cfg.uniqs[L.i]:cfg.mats[L.m]&&cfg.quals[L.q]&&(L.k==='set'||avail(cfg.items[L.i],L.m))))};
+const fixOrderAll=()=>{order=order.filter(L=>L&&(isFix(L)?cfg[FIX[L.k]][L.i]:cfg.mats[L.m]&&cfg.quals[L.q]&&(L.k==='set'||avail(cfg.items[L.i],L.m))))};
 const renderLines=()=>{$('#lines').innerHTML=order.length?order.map(lineHtml).join(''):'<div class="empty">Pedido vazio. Adicione um item abaixo.</div>'};
 const prices=()=>order.forEach((L,i)=>{const e=document.getElementById('pr'+i),d=document.getElementById('dt'+i);if(e)e.innerHTML=priceHtml(L);if(d)d.innerHTML=detHtml(L)});
 function result(){
@@ -326,12 +349,13 @@ $('#lines').addEventListener('change',e=>{const t=e.target,i=t.dataset.i,f=t.dat
 $('#lines').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!=null){order.splice(d,1);refresh(1)}});
 $('#addItem').onclick=()=>{const m=Math.min(2,cfg.mats.length-1);order.push({k:'item',i:firstAvail(m),m,q:0,n:1,up:0});refresh(1)};
 $('#addSet').onclick=()=>{order.push({k:'set',m:Math.min(2,cfg.mats.length-1),q:0,n:1,up:0});refresh(1)};
+$('#addShield').onclick=()=>{if(!cfg.shields.length)return toast('Nenhum escudo cadastrado');order.push({k:'shield',i:0,n:1});refresh(1)};
 $('#addUniq').onclick=()=>{if(!cfg.uniqs.length)return toast('Nenhum item único cadastrado');order.push({k:'uniq',i:0,n:1});refresh(1)};
 $('#clear').onclick=()=>{order=[];xd=0;$('#xDisc').value='';store('forja-xd',0);refresh(1)};
 if(xd)$('#xDisc').value=xd;
 $('#xDisc').addEventListener('input',e=>{xd=Math.min(100,Math.max(0,num(e.target.value)));store('forja-xd',xd);result()});
 $('#copyQuote').onclick=()=>{const{tot,sub}=result();
- const ls=order.map(L=>{let nm;if(L.k==='uniq')nm=cfg.uniqs[L.i]?.n;else nm=(L.k==='set'?'Armadura completa':cfg.items[L.i]?.n)+' de '+cfg.mats[L.m]?.n+(L.up&&canUp(L)?' + upgrade '+cfg.mats[cfg.mats[L.m].u].n:'')+' ('+cfg.quals[L.q]?.n+')';
+ const ls=order.map(L=>{let nm;if(isFix(L))nm=cfg[FIX[L.k]][L.i]?.n;else nm=(L.k==='set'?'Armadura completa':cfg.items[L.i]?.n)+' de '+cfg.mats[L.m]?.n+(L.up&&canUp(L)?' + upgrade '+cfg.mats[cfg.mats[L.m].u].n:'')+' ('+cfg.quals[L.q]?.n+')';
   const c=calc(L);return`${L.n}x ${nm}: ${mix(rnd(c.b))}`+(c.b2?` (${cfg.mats[L.m].n} ${mix(c.b1)} + upgrade ${mix(c.b2)})`:'')});
  navigator.clipboard.writeText(ls.join('\n')+(xd>0?`\nDesconto: ${fmt(xd)}% (−${mix(sub-tot)})`:'')+`\nTotal: ${mix(tot)}`).then(()=>toast('Orçamento copiado'),()=>toast('Não foi possível copiar'))};
 
@@ -349,6 +373,7 @@ function renderCfg(){
  $('#setDisc').value=cfg.setDisc;$('#round').value=cfg.round;
  renderMats();renderItems();
  $('#uniqs').innerHTML='<thead><tr><th>Item</th><th>Preço</th><th>Moeda</th><th></th></tr></thead><tbody>'+cfg.uniqs.map((u,i)=>`<tr><td>${inp('uniqs',i,'n',u.n)}</td><td>${inp('uniqs',i,'v',u.v,'class="num" type="number" step="any" min="0"')}</td><td><select data-a="uniqs" data-i="${i}" data-k="c">${cs(u.c)}</select></td><td>${del('uniqs',i)}</td></tr>`).join('')+'</tbody>';
+ $('#shields').innerHTML='<thead><tr><th>Item</th><th>Preço</th><th>Moeda</th><th></th></tr></thead><tbody>'+cfg.shields.map((u,i)=>`<tr><td>${inp('shields',i,'n',u.n)}</td><td>${inp('shields',i,'v',u.v,'class="num" type="number" step="any" min="0"')}</td><td><select data-a="shields" data-i="${i}" data-k="c">${cs(u.c)}</select></td><td>${del('shields',i)}</td></tr>`).join('')+'</tbody>';
 }
 function renderRules(){
  const q=cfg.quals.map(x=>`${esc(x.n)} +${fmt(x.p)}%`).join(', ');
@@ -372,11 +397,12 @@ tab.addEventListener('change',e=>{const d=e.target.dataset;if(d.a==='mats'&&(d.k
 tab.addEventListener('click',e=>{const t=e.target;if(!t.dataset.rm||!isOwner)return;const a=t.dataset.rm,i=+t.dataset.i;cfg[a].splice(i,1);
  if(a==='mats'){cfg.mats.forEach(m=>{if(m.u==i)m.u=-1;else if(m.u>i)m.u--});cfg.items.forEach(x=>x.no=(x.no||[]).filter(n=>n!=i).map(n=>n>i?n-1:n))}
  const key=a==='mats'?'m':'i';
- order=order.filter(L=>{const uses=(a==='mats'&&L.k!=='uniq')||(a==='items'&&L.k==='item')||(a==='uniqs'&&L.k==='uniq');if(!uses)return true;if(L[key]===i)return false;if(L[key]>i)L[key]--;return true});
+ order=order.filter(L=>{const uses=(a==='mats'&&!isFix(L))||(a==='items'&&L.k==='item')||(a==='uniqs'&&L.k==='uniq')||(a==='shields'&&L.k==='shield');if(!uses)return true;if(L[key]===i)return false;if(L[key]>i)L[key]--;return true});
  renderCfg();cfgChanged()});
 let dirty=0;
 $('#addMat').onclick=()=>{cfg.mats.push({n:'Novo material',c:1,m:1,f:0,u:-1,g:(cfg.mats[cfg.mats.length-1]||{}).g||'Modpack'});renderMats();renderItems();cfgChanged()};
 $('#addIt').onclick=()=>{$('#itSearch').value='';cfg.items.push({n:'Novo item',q:1,a:0,g:'Outros',no:[]});renderItems();cfgChanged()};
+$('#addSh').onclick=()=>{cfg.shields.push({n:'Novo escudo',v:1,c:1});renderCfg();cfgChanged()};
 $('#addUq').onclick=()=>{cfg.uniqs.push({n:'Novo item único',v:1,c:1});renderCfg();cfgChanged()};
 $('#notes').addEventListener('input',e=>{if(!isOwner)return;cfg.notes=e.target.value;$('#notesView').textContent=cfg.notes;cfgChanged()});
 $('#cfgCopy').onclick=()=>{const s=JSON.stringify(cfg);navigator.clipboard.writeText(s).then(()=>toast('Configuração copiada'),()=>{$('#cfgTxt').value=s;toast('Copie o texto da caixa')})};
@@ -436,7 +462,7 @@ else(async()=>{
   if(!s.exists){if(isOwner&&!s.metadata.fromCache)push();else if(!isOwner&&!s.metadata.fromCache)setSt('O dono ainda não publicou a tabela','warn');return}
   if(s.metadata.hasPendingWrites)return;
   if(isOwner&&Date.now()-lastLocal<4000)return;
-  const d=s.data()||{};cfg=sanitize(d.cfg);store('forja-cfg3',cfg);
+  const d=s.data()||{};cfg=sanitize(d.cfg);store('forja-cfg4',cfg);
   const when=d.updatedAt?new Date(String(d.updatedAt)):null;
   setSt(`Ao vivo${when&&!isNaN(when)?' · atualizado '+when.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):''}`,'on');
   renderAllViews();
