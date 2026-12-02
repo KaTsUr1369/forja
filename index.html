@@ -115,6 +115,11 @@ th{font-size:13px;color:var(--mut);font-weight:600}
 
 <main class="band"><div class="wrap">
 <section id="v-cardapio">
+ <div class="card" id="ownerLogin" hidden style="margin-bottom:20px;max-width:640px"><h2>Modo dono</h2>
+  <p class="hint">Cole a sua chave de acesso do GitHub (token com permissão de escrita só no repositório deste site). Ela fica salva só neste navegador.</p>
+  <input type="password" id="ghTok" placeholder="github_pat_…" autocomplete="off" aria-label="Chave de acesso do GitHub">
+  <div class="row"><button class="btn" id="ghIn">Entrar</button><span class="hint" id="ghMsg"></span></div>
+ </div>
  <div class="share" id="shareBox" hidden><b>Este é o link para os clientes.</b> Compartilhe esta página (botão Compartilhar do Claude). Quem abrir vê só o cardápio, a calculadora e as regras; o que você mudar na Tabela de preços aparece para eles na hora.</div>
  <div class="legend" id="legend"></div>
  <div class="row"><input type="search" id="mSearch" placeholder="Buscar item…" aria-label="Buscar no cardápio" style="max-width:360px"></div>
@@ -147,6 +152,9 @@ th{font-size:13px;color:var(--mut);font-weight:600}
 </section>
 
 <section id="v-tabela" hidden>
+ <div class="card share" id="pubBox" hidden style="margin-bottom:24px"><b>Modo dono do site.</b> Edite à vontade; os clientes só veem depois de publicar.
+  <div class="row"><button class="btn" id="pubBtn">Publicar no site</button><span id="pubMsg" class="hint" style="margin:0">Tudo publicado.</span><button class="btn ghost" id="ghOut" style="margin-left:auto">Sair do modo dono</button></div>
+ </div>
  <div class="cols">
   <div class="card full"><h2>Materiais</h2>
    <p class="hint">Categoria agrupa os materiais no cardápio (ex.: Vanilla, nome do mod) — digite um nome novo para criar outra. Preço de 1 unidade = moeda × multiplicador. “Qtd fixa” troca o Q do item (Netherite = 1 lingote por peça). “Upgrade” faz aparecer a caixa de upgrade.</p>
@@ -179,7 +187,7 @@ th{font-size:13px;color:var(--mut);font-weight:600}
    <div class="row"><button class="btn ghost" id="addIt">+ Item</button></div>
   </div>
  </div>
- <div class="card mt"><h2>Cardápio em HTML (sem conta Claude)</h2>
+ <div class="card mt" id="htmlCard"><h2>Cardápio em HTML (sem conta Claude)</h2>
   <p class="hint">Gera um arquivo .html com os preços de agora: cardápio, calculadora e regras. Funciona em qualquer navegador, sem login. Mande no Discord/WhatsApp ou hospede (GitHub Pages, Netlify Drop). Sempre que mudar preços, gere de novo e substitua o arquivo.</p>
   <div class="row"><button class="btn" id="dlHtml">Baixar cardápio .html</button><button class="btn ghost" id="cpHtml">Copiar código HTML</button></div>
  </div>
@@ -238,7 +246,7 @@ function sanitize(c){
  o.notes=String(c.notes??'');return o;
 }
 let cfg=EMBED?sanitize(EMBED.cfg):sanitize(load('forja-cfg4',DEF));
-let order=load('forja-order4',[{k:'set',m:3,q:0,n:1,up:1},{k:'item',i:4,m:2,q:2,n:1,up:0}]);
+let order=load('forja-order5',[]);
 let cv=[];const calcCv=()=>{cv=[1];cfg.rates.forEach((r,i)=>cv.push(cv[i]*r))};
 const fmt=n=>(+(+n).toFixed(2)).toLocaleString('pt-BR');
 const rnd=v=>{const r=cfg.round;return r==='up'?Math.ceil(v-1e-9):r==='down'?Math.floor(v+1e-9):r==='near'?Math.round(v):v};
@@ -254,10 +262,12 @@ const FIX={uniq:'uniqs',shield:'shields'},isFix=L=>!!FIX[L.k];
 const canUp=L=>!isFix(L)&&cfg.mats[L.m]&&cfg.mats[cfg.mats[L.m].u];
 
 /* ---------- Estado: dono x cliente, sincronização ---------- */
+let pending=0;const setPub=(t,c)=>{const e=$('#pubMsg');e.textContent=t;e.style.color=c==='warn'?'#e0a800':c==='on'?'var(--em2)':''};
 let isOwner=false,db=null,ref=null,lastLocal=0,writing=false,again=false,pT,live=false;
 const setSt=(t,c)=>{$('#stTxt').textContent=t;$('#dot').className='dot '+(c||'')};
-const saveOrder=()=>store('forja-order4',order);
+const saveOrder=()=>store('forja-order5',order);
 function cfgChanged(){lastLocal=Date.now();store('forja-cfg4',cfg);dirty=1;
+ if(EMBED&&EMBED.remote&&isOwner){pending=1;store('forja-draft',cfg);setPub('Alterações ainda não publicadas.','warn')}
  if(isOwner&&ref){clearTimeout(pT);setSt('Salvando…','warn');pT=setTimeout(push,700)}}
 async function push(){if(writing){again=true;return}writing=true;
  try{await ref.set({cfg:clone(cfg),updatedAt:new Date().toISOString()});setSt('Salvo e publicado para os clientes','on')}
@@ -437,12 +447,38 @@ $('#dlHtml').onclick=async()=>{try{const dl=await window.claude?.use('downloads'
  await dl.save({filename:'cardapio-forja.html',data:html});toast('Cardápio gerado')}catch(e){toast('Não foi possível baixar — use Copiar código HTML')}};
 $('#cpHtml').onclick=async()=>{try{const html=await buildHtml();await navigator.clipboard.writeText(html);toast('HTML copiado — cole num arquivo .html')}catch(e){toast('Não foi possível copiar')}};
 
+/* ---------- Modo dono no site (GitHub Pages) ---------- */
+const GH={tok:'',owner:location.hostname.split('.')[0],repo:location.pathname.split('/').filter(Boolean)[0]||''};
+async function ghReq(method,body){
+ const r=await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${EMBED.remote}`+(method==='GET'?'?t='+Date.now():''),{method,cache:'no-store',
+  headers:{Authorization:'Bearer '+GH.tok,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined});
+ if(!r.ok)throw r.status;return r.json()}
+const ghErr=e=>e===401?'Chave inválida ou expirada.':(e===403||e===404)?'A chave não tem permissão de escrita neste repositório.':'Não foi possível falar com o GitHub. Tente de novo.';
+function enterOwner(){isOwner=true;views=['cardapio','pedido','tabela','regras'];
+ ['#pubBox'].forEach(x=>$(x).hidden=false);$('#ownerLogin').hidden=true;$('#htmlCard').hidden=true;$('#notes').hidden=false;$('#notesView').hidden=true;
+ const dr=load('forja-draft',null);if(dr){cfg=sanitize(dr);pending=1;renderAllViews();setPub('Rascunho não publicado recuperado.','warn')}
+ show('tabela')}
+if(EMBED&&EMBED.remote){
+ GH.tok=load('forja-gh','');
+ if(GH.tok)setTimeout(enterOwner,0);
+ else if(location.hash==='#dono'){$('#ownerLogin').hidden=false;$('#ghTok').focus()}
+ $('#ghIn').onclick=async()=>{const t=$('#ghTok').value.trim();if(!t)return;$('#ghMsg').textContent='Verificando…';GH.tok=t;
+  try{await ghReq('GET');store('forja-gh',t);$('#ghTok').value='';$('#ghMsg').textContent='';enterOwner()}catch(e){GH.tok='';$('#ghMsg').textContent=ghErr(e)}};
+ $('#ghOut').onclick=()=>{store('forja-gh','');GH.tok='';isOwner=false;location.hash='';location.reload()};
+ $('#pubBtn').onclick=async()=>{const b=$('#pubBtn');b.disabled=true;setPub('Publicando…');
+  try{const cur=await ghReq('GET');const bytes=new TextEncoder().encode(JSON.stringify(cfg,null,1));let bin='';bytes.forEach(x=>bin+=String.fromCharCode(x));
+   await ghReq('PUT',{message:'Atualiza preços pelo modo dono',content:btoa(bin),sha:cur.sha});
+   pending=0;store('forja-draft',null);setPub('Publicado! Os clientes veem em 1 a 10 minutos.','on')}
+  catch(e){setPub(ghErr(e),'warn')}b.disabled=false};
+ window.addEventListener('beforeunload',e=>{if(isOwner&&pending){e.preventDefault();e.returnValue=''}});
+}
+
 /* ---------- Conexão ao vivo ---------- */
 const stamp=(w,pre)=>setSt(w&&!isNaN(w)?pre+w.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Tabela de preços','on');
 if(EMBED&&EMBED.remote){
  let lastTxt='';
  const pull=async()=>{try{const r=await fetch(EMBED.remote+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const txt=await r.text();
-  if(txt!==lastTxt){lastTxt=txt;const d=JSON.parse(txt);cfg=sanitize(d&&d.cfg?d.cfg:d);renderAllViews()}
+  if(txt!==lastTxt&&!(isOwner&&pending)){lastTxt=txt;const d=JSON.parse(txt);cfg=sanitize(d&&d.cfg?d.cfg:d);renderAllViews()}
   const lm=r.headers.get('last-modified');stamp(lm?new Date(lm):null,'Preços atualizados em ')}
   catch(e){setSt('Não foi possível carregar os preços mais novos — mostrando a última versão','warn')}};
  setSt('Carregando preços…');pull();
