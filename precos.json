@@ -1,4 +1,10 @@
 {
+ "rates": [
+  10,
+  10,
+  10,
+  10
+ ],
  "coinN": [
   "Bronze",
   "Prata",
@@ -6,132 +12,56 @@
   "Diamante",
   "Netherite"
  ],
- "items": [
-  {
-   "a": 1,
-   "g": "Armadura",
-   "n": "Capacete",
-   "no": [],
-   "q": 5
-  },
-  {
-   "a": 1,
-   "g": "Armadura",
-   "n": "Peitoral",
-   "no": [],
-   "q": 8
-  },
-  {
-   "a": 1,
-   "g": "Armadura",
-   "n": "Calça",
-   "no": [],
-   "q": 7
-  },
-  {
-   "a": 1,
-   "g": "Armadura",
-   "n": "Bota",
-   "no": [],
-   "q": 4
-  },
-  {
-   "a": 0,
-   "g": "Arma",
-   "n": "Espada",
-   "no": [
-    0
-   ],
-   "q": 2
-  },
-  {
-   "a": 0,
-   "g": "Ferramenta",
-   "n": "Machado",
-   "no": [
-    0
-   ],
-   "q": 3
-  },
-  {
-   "a": 0,
-   "g": "Ferramenta",
-   "n": "Picareta",
-   "no": [
-    0
-   ],
-   "q": 3
-  },
-  {
-   "a": 0,
-   "g": "Ferramenta",
-   "n": "Pá",
-   "no": [
-    0
-   ],
-   "q": 1
-  },
-  {
-   "a": 0,
-   "g": "Ferramenta",
-   "n": "Enxada",
-   "no": [
-    0
-   ],
-   "q": 2
-  }
- ],
  "mats": [
   {
-   "c": 0,
-   "f": 0,
-   "g": "Vanilla",
-   "m": 1,
    "n": "Couro",
-   "u": -1
-  },
-  {
    "c": 0,
+   "m": 1,
    "f": 0,
-   "g": "Vanilla",
-   "m": 2,
+   "u": -1,
+   "g": "Vanilla"
+  },
+  {
    "n": "Ouro",
-   "u": -1
-  },
-  {
-   "c": 1,
-   "f": 0,
-   "g": "Vanilla",
+   "c": 0,
    "m": 2,
+   "f": 0,
+   "u": -1,
+   "g": "Vanilla"
+  },
+  {
    "n": "Ferro",
-   "u": -1
+   "c": 1,
+   "m": 2,
+   "f": 0,
+   "u": -1,
+   "g": "Vanilla"
   },
   {
-   "c": 1,
-   "f": 0,
-   "g": "Vanilla",
-   "m": 5,
    "n": "Diamante",
-   "u": 4
-  },
-  {
-   "c": 3,
-   "f": 1,
-   "g": "Vanilla",
-   "m": 1.05,
-   "n": "Netherite",
-   "u": -1
-  },
-  {
    "c": 1,
+   "m": 5,
    "f": 0,
-   "g": "Noveris",
-   "m": 2.5,
+   "u": 4,
+   "g": "Vanilla"
+  },
+  {
+   "n": "Netherite",
+   "c": 3,
+   "m": 1.05,
+   "f": 1,
+   "u": -1,
+   "g": "Vanilla"
+  },
+  {
    "n": "Steel",
-   "u": -1
+   "c": 1,
+   "m": 1,
+   "f": 0,
+   "u": -1,
+   "g": "Noveris"
   }
  ],
- "notes": "",
  "quals": [
   {
    "n": "Bem forjado",
@@ -150,20 +80,206 @@
    "p": 100
   }
  ],
- "rates": [
-  10,
-  10,
-  10,
-  10
- ],
- "round": "up",
  "setDisc": 25,
- "uniqs": [],
- "shields": [
+ "round": "up",
+ "items": [
+  {
+   "n": "Capacete",
+   "q": 5,
+   "a": 1,
+   "g": "Armadura",
+   "no": [
+    5
+   ]
+  },
+  {
+   "n": "Peitoral",
+   "q": 8,
+   "a": 1,
+   "g": "Armadura",
+   "no": [
+    5
+   ]
+  },
+  {
+   "n": "Calça",
+   "q": 7,
+   "a": 1,
+   "g": "Armadura",
+   "no": [
+    5
+   ]
+  },
+  {
+   "n": "Bota",
+   "q": 4,
+   "a": 1,
+   "g": "Armadura",
+   "no": [
+    5
+   ]
+  },
+  {
+   "n": "Espada",
+   "q": 2,
+   "a": 0,
+   "g": "Arma",
+   "no": [
+    0
+   ]
+  },
+  {
+   "n": "Machado",
+   "q": 3,
+   "a": 0,
+   "g": "Ferramenta",
+   "no": [
+    0,
+    5
+   ]
+  },
+  {
+   "n": "Picareta",
+   "q": 3,
+   "a": 0,
+   "g": "Ferramenta",
+   "no": [
+    0,
+    5
+   ]
+  },
+  {
+   "n": "Pá",
+   "q": 1,
+   "a": 0,
+   "g": "Ferramenta",
+   "no": [
+    0,
+    5
+   ]
+  },
+  {
+   "n": "Enxada",
+   "q": 2,
+   "a": 0,
+   "g": "Ferramenta",
+   "no": [
+    0,
+    5
+   ]
+  },
+  {
+   "n": "Sai",
+   "q": 3,
+   "a": 0,
+   "g": "Arma",
+   "no": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "n": "Adaga",
+   "q": 2,
+   "a": 0,
+   "g": "Arma",
+   "no": [
+    4,
+    2,
+    3,
+    0,
+    1
+   ]
+  },
+  {
+   "n": "Glaive",
+   "q": 3,
+   "a": 0,
+   "g": "Arma",
+   "no": [
+    4,
+    3,
+    2,
+    1,
+    0
+   ]
+  },
+  {
+   "n": "Manoplas",
+   "q": 4,
+   "a": 0,
+   "g": "Arma",
+   "no": [
+    3,
+    2,
+    1,
+    0,
+    4
+   ]
+  },
+  {
+   "n": "Mace",
+   "q": 4,
+   "a": 0,
+   "g": "Arma",
+   "no": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "n": "Espada",
+   "q": 3,
+   "a": 0,
+   "g": "Arma",
+   "no": [
+    0,
+    2,
+    1,
+    3,
+    4
+   ]
+  }
+ ],
+ "uniqs": [
+  {
+   "n": "Padrão",
+   "v": 8,
+   "c": 2
+  },
+  {
+   "n": "Arco",
+   "v": 6,
+   "c": 2
+  },
+  {
+   "n": "Staff's",
+   "v": 1,
+   "c": 3
+  },
   {
    "n": "Escudo",
-   "v": 2,
+   "v": 6,
+   "c": 2
+  },
+  {
+   "n": "Bestas",
+   "v": 7,
+   "c": 2
+  }
+ ],
+ "shields": [
+  {
+   "n": "Escudo Padrão",
+   "v": 1.5,
    "c": 1
   }
- ]
+ ],
+ "notes": ""
 }
