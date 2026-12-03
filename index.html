@@ -80,6 +80,10 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:5px;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-size:13px;color:var(--mut);font-weight:600}
 .num{width:84px}
+#uniqs input.num,#shields input.num,#skills input.num,#quals input.num{min-width:80px;text-align:center}
+#uniqs input[data-k=n],#shields input[data-k=n],#skills input[data-k=n],#skills input[data-k=w]{min-width:120px}
+#uniqs select,#shields select,#skills select{min-width:105px}
+#uniqs,#shields,#skills{width:auto;min-width:100%}
 .scroll{overflow-x:auto}.tall{max-height:70vh;overflow-y:auto}
 #v-tabela .full{grid-column:1/-1}
 @media(min-width:641px){
@@ -587,7 +591,7 @@ if(EMBED&&EMBED.remote){
   const lm=r.headers.get('last-modified');stamp(lm?new Date(lm):null,'Preços atualizados em ')}
   catch(e){setSt('Não foi possível carregar os preços mais novos — mostrando a última versão','warn')}};
  setSt('Carregando preços…');pull();
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});setInterval(()=>{if(!document.hidden)pull()},300000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});setInterval(()=>{if(!document.hidden)pull()},60000);
 }
 else if(EMBED)stamp(new Date(String(EMBED.at)),'Preços atualizados em ');
 else(async()=>{
