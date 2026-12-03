@@ -70,7 +70,9 @@ details.eqd{margin-top:12px}details.eqd summary{cursor:pointer;color:var(--mut);
 .ft{display:flex;gap:6px;align-items:center}.ft select{flex:1 1 0;min-width:0}.ft label{flex:1 1 120px}
 .line.upl{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.line.upl .ft{grid-column:1/-1}
 .lf{grid-column:1/-1;display:flex;align-items:end;gap:12px}.lf .f{width:90px}.lf .pr{margin-left:auto}
-.step.mt{margin-top:26px}#matPick{margin-bottom:8px}.legend+.step{margin-top:18px}
+.step.mt{margin-top:26px}
+.ccoins{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:10px}
+.cres{margin:0;display:grid;gap:4px}.cres dt{color:var(--mut);font-size:14px;margin-top:10px}.cres dd{margin:0;font-weight:700;font-size:18px}.cres dd.big{font-size:clamp(24px,3.2vw,34px);font-weight:800;color:var(--em2);line-height:1.15}#matPick{margin-bottom:8px}.legend+.step{margin-top:18px}
 .tag{font-size:13px;color:var(--em2);font-weight:600}
 .hint{color:var(--mut);font-size:14px;margin:4px 0 10px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
@@ -259,6 +261,22 @@ th{font-size:13px;color:var(--mut);font-weight:600}
  </div>
 </section>
 
+<section id="v-comissao" hidden>
+ <div class="grid">
+  <div class="card"><h2 class="step">1. Porcentagem de comissão</h2>
+   <label class="f" style="max-width:260px"><span>Comissão do funcionário (%)</span><input type="number" id="comP" min="0" max="100" step="any" inputmode="decimal"></label>
+   <p class="hint" id="comPh"></p>
+   <h2 class="step mt">2. Valor da venda</h2>
+   <div class="pick"><button id="comUse">Usar o total do pedido atual</button><button id="comClr">Limpar</button></div>
+   <p class="hint">Ou digite quanto o cliente pagou, em cada moeda:</p>
+   <div class="ccoins" id="comCoins"></div>
+  </div>
+  <aside class="card res" aria-live="polite"><h2 class="step">3. Resultado</h2>
+   <dl class="cres" id="comRes"></dl>
+  </aside>
+ </div>
+</section>
+
 <section id="v-regras" hidden>
  <div class="cols">
   <div class="card"><h2>Como o preço é calculado</h2>
@@ -279,7 +297,7 @@ const EMBED={"cfg":{"rates":[10,10,10,10],"coinN":["Bronze","Prata","Ouro","Diam
 const DEF={rates:[10,10,10,10],coinN:['Bronze','Prata','Ouro','Diamante','Netherite'],
  mats:[{n:'Couro',c:0,m:1,f:0,u:-1,g:'Vanilla'},{n:'Ouro',c:0,m:2,f:0,u:-1,g:'Vanilla'},{n:'Ferro',c:1,m:2,f:0,u:-1,g:'Vanilla'},{n:'Diamante',c:1,m:5,f:0,u:4,g:'Vanilla'},{n:'Netherite',c:3,m:1.05,f:1,u:-1,g:'Vanilla'}],
  quals:[{n:'Bem forjado',p:0,po:1},{n:'Refinado',p:25,po:2},{n:'Perfeito',p:50,po:4},{n:'Obra-prima',p:100,po:8}],po:{v:8,c:0},noQ:25,minQ:{v:1,c:1},skills:[],
- setDisc:25,round:'up',
+ setDisc:25,round:'up',com:10,
  items:[{n:'Capacete',q:5,a:1,g:'Armadura',no:[]},{n:'Peitoral',q:8,a:1,g:'Armadura',no:[]},{n:'Calça',q:7,a:1,g:'Armadura',no:[]},{n:'Bota',q:4,a:1,g:'Armadura',no:[]},
   {n:'Espada',q:2,a:0,g:'Arma',no:[0]},{n:'Machado',q:3,a:0,g:'Ferramenta',no:[0]},{n:'Picareta',q:3,a:0,g:'Ferramenta',no:[0]},{n:'Pá',q:1,a:0,g:'Ferramenta',no:[0]},{n:'Enxada',q:2,a:0,g:'Ferramenta',no:[0]}],
  uniqs:[{n:'Tridente',v:5,c:3},{n:'Elytra',v:2,c:4}],shields:[{n:'Escudo',v:2,c:1}],notes:''};
@@ -305,6 +323,7 @@ function sanitize(c){
  if(Array.isArray(c.uniqs))o.uniqs=fx(c.uniqs);
  if(Array.isArray(c.shields))o.shields=fx(c.shields);else o.items=o.items.filter(x=>x.n.trim().toLowerCase()!=='escudo');
  o.setDisc=Math.min(100,Math.max(0,num(c.setDisc,25)));
+ o.com=Math.min(100,Math.max(0,num(c.com,10)));
  o.round=['up','near','down','none'].includes(c.round)?c.round:'up';
  o.notes=String(c.notes??'');return o;
 }
@@ -562,18 +581,33 @@ function renderRep(){
 $('#repGo').onclick=()=>{order.push(newRep());show('pedido');refresh(1);toast('Reparo adicionado: escolha o item, o material e a durabilidade')};
 $('#upqGo').onclick=()=>{order.push(newUpq());show('pedido');refresh(1);toast('Aprimoramento adicionado: escolha o item e as qualidades')};
 
-const NAMES={cardapio:'Cardápio',pedido:'Fazer pedido',servicos:'Serviços',aprim:'Aprimorar qualidade',habil:'Habilidades',reparo:'Reparo',tabela:'Tabela de preços',regras:'Regras'};
+/* ---------- Comissão ---------- */
+let comV=load('forja-comv',[]);
+function renderCom(){
+ const n=cfg.coinN.length;comV=Array.from({length:n},(_,c)=>Math.max(0,num(comV[c])));
+ const p=$('#comP');if(document.activeElement!==p)p.value=cfg.com;p.disabled=!isOwner;
+ $('#comPh').textContent=isOwner?'Só você (dono) muda esta porcentagem. Publique para os funcionários verem.':'Definida pelo dono da forja.';
+ const box=$('#comCoins');if(!box.contains(document.activeElement))box.innerHTML=cfg.coinN.map((_,i)=>n-1-i).map(c=>F(esc(cfg.coinN[c]),`<input type="number" min="0" step="any" inputmode="decimal" data-cc="${c}" value="${comV[c]||''}" placeholder="0">`)).join('');
+ const sale=comV.reduce((s,v,c)=>s+v*cv[c],0),com=rnd(sale*cfg.com/100);
+ $('#comRes').innerHTML=`<dt>Valor da venda</dt><dd>${esc(mix(sale))}</dd><dt>Comissão do funcionário (${fmt(cfg.com)}%)</dt><dd class="big">${esc(mix(com))}</dd><dt>Fica para a forja</dt><dd>${esc(mix(Math.max(0,sale-com)))}</dd>`;
+ store('forja-comv',comV)}
+$('#comCoins').addEventListener('input',e=>{const c=e.target.dataset.cc;if(c==null)return;comV[c]=Math.max(0,num(e.target.value));renderCom()});
+$('#comP').addEventListener('input',e=>{if(!isOwner)return;cfg.com=Math.min(100,Math.max(0,num(e.target.value)));cfgChanged();renderCom()});
+$('#comUse').onclick=()=>{const{tot}=result();comV=cfg.coinN.map(()=>0);split(tot).forEach(([v,c])=>comV[c]=v);$('#comCoins').innerHTML='';renderCom();toast(order.length?'Usando o total do pedido':'O pedido está vazio')};
+$('#comClr').onclick=()=>{comV=[];$('#comCoins').innerHTML='';renderCom()};
+const staff=location.hash==='#comissao'||!!load('forja-staff',0);if(location.hash==='#comissao')store('forja-staff',1);
+const NAMES={comissao:'Comissão',cardapio:'Cardápio',pedido:'Fazer pedido',servicos:'Serviços',aprim:'Aprimorar qualidade',habil:'Habilidades',reparo:'Reparo',tabela:'Tabela de preços',regras:'Regras'};
 const SUBS=['aprim','habil','reparo'];let sub='aprim';
-let views=['cardapio','pedido','servicos','regras'],cur='cardapio';
+let views=['cardapio','pedido','servicos','regras'].concat(staff?['comissao']:[]),cur='cardapio';
 function buildNav(){$('#nav').innerHTML=views.map(v=>`<button role="tab" data-t="${v}" aria-selected="${v===cur}">${NAMES[v]}</button>`).join('')}
 function show(t){if(SUBS.includes(t)){sub=t;t='servicos'}if(!views.includes(t))t='cardapio';cur=t;buildNav();Object.keys(NAMES).forEach(v=>$('#v-'+v).hidden=!(v===t||(t==='servicos'&&v===sub)));
  if(t==='servicos'){$('#svcNav').innerHTML=SUBS.map(v=>`<button data-sv="${v}" aria-pressed="${v===sub}">${NAMES[v]}</button>`).join('');if(sub==='aprim')renderAprim();if(sub==='habil')renderHabil();if(sub==='reparo')renderRep()}
- if(t==='cardapio')renderMenu();if(t==='regras')renderRules();if(t==='tabela')renderCfg();
+ if(t==='cardapio')renderMenu();if(t==='regras')renderRules();if(t==='comissao')renderCom();if(t==='tabela')renderCfg();
  if(t==='pedido'&&dirty){dirty=0;fixOrderAll();refresh(1)}}
 $('#nav').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;show(t);try{history.replaceState(null,'','#'+t)}catch(x){}});
 $('#svcNav').addEventListener('click',e=>{const v=e.target.dataset.sv;if(!v)return;show(v);try{history.replaceState(null,'','#'+v)}catch(x){}});
 $('#matPick').addEventListener('click',pickClick);$('#aprimPick').addEventListener('click',pickClick);
-function renderAllViews(){calcCv();fixOrderAll();renderMenu();renderAprim();renderHabil();renderRep();renderRules();refresh(1);if(isOwner&&!tab.contains(document.activeElement))renderCfg()}
+function renderAllViews(){calcCv();fixOrderAll();renderMenu();renderAprim();renderHabil();renderRep();renderRules();renderCom();refresh(1);if(isOwner&&!tab.contains(document.activeElement))renderCfg()}
 
 calcCv();renderAllViews();show(location.hash.slice(1));
 
@@ -598,7 +632,7 @@ async function ghReq(method,body){
   headers:{Authorization:'Bearer '+GH.tok,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined});
  if(!r.ok)throw r.status;return r.json()}
 const ghErr=e=>e===401?'Chave inválida ou expirada.':(e===403||e===404)?'A chave não tem permissão de escrita neste repositório.':'Não foi possível falar com o GitHub. Tente de novo.';
-function enterOwner(){isOwner=true;views=['cardapio','pedido','servicos','tabela','regras'];
+function enterOwner(){isOwner=true;views=['cardapio','pedido','servicos','comissao','tabela','regras'];
  ['#pubBox'].forEach(x=>$(x).hidden=false);$('#ownerLogin').hidden=true;$('#htmlCard').hidden=true;$('#notes').hidden=false;$('#notesView').hidden=true;
  const dr=load('forja-draft',null);if(dr){cfg=sanitize(dr);pending=1;renderAllViews();setPub('Rascunho não publicado recuperado.','warn')}
  show('tabela')}
@@ -633,7 +667,7 @@ else(async()=>{
  const timer=setTimeout(()=>{if(!live)setSt('Mostrando a última tabela salva neste aparelho — pode estar desatualizada','warn')},10000);
  let user=null;try{user=await window.claude?.use('user')}catch(e){}
  try{isOwner=!!(await user?.isOwner())}catch(e){isOwner=false}
- if(isOwner){views=['cardapio','pedido','servicos','tabela','regras'];$('#shareBox').hidden=false;$('#notes').hidden=false;$('#notesView').hidden=true;show(cur)}
+ if(isOwner){views=['cardapio','pedido','servicos','comissao','tabela','regras'];$('#shareBox').hidden=false;$('#notes').hidden=false;$('#notesView').hidden=true;show(cur)}
  try{db=await window.claude?.use('db')}catch(e){db=null}
  if(!db){clearTimeout(timer);setSt(isOwner?'Sem conexão com o banco: as mudanças ficam só neste aparelho':'Entre na sua conta Claude para ver os preços ao vivo','warn');return}
  ref=db.doc('menu/main');
