@@ -155,6 +155,7 @@ th{font-size:13px;color:var(--mut);font-weight:600}
    <button id="addShield">+ Escudo</button>
    <button id="addUniq">+ Item único</button>
    <button id="addUpq">+ Aprimorar qualidade</button>
+   <button id="addUpu">+ Aprimorar item único</button>
    <button id="addSkill">+ Habilidade</button>
    <button id="addRep">+ Reparo</button>
   </div>
@@ -239,7 +240,7 @@ th{font-size:13px;color:var(--mut);font-weight:600}
   <div class="card"><h2>Aprimorar a qualidade de um item</h2>
    <p class="hint">Para subir a qualidade de uma arma, armadura ou ferramenta que você já tem, paga-se a <b>diferença de preço</b> entre a qualidade atual e a nova <b>+ o Pó de forja</b> usado. 1 Pó de forja = <b id="poUnit"></b>. Item sem qualidade vale <b id="noQv"></b> menos que o Bem forjado, então o preço muda conforme o material. Mínimo de <b id="minQv"></b> por peça (mão de obra) para ir de Sem qualidade a Bem forjado.</p>
    <div class="scroll"><table class="mt-tab" id="poTab"></table></div>
-   <div class="row"><button class="btn" id="upqGo">+ Aprimorar no pedido</button></div>
+   <div class="row"><button class="btn" id="upqGo">+ Aprimorar no pedido</button><button class="btn ghost" id="upuGo">+ Aprimorar item único</button></div>
   </div>
  </div>
  <h2 class="step mt">Preço por item</h2>
@@ -371,6 +372,9 @@ function calc(L){
  if(isFix(L)){const u=cfg[FIX[L.k]][L.i];const b=u?u.v*cv[u.c]*L.n:0;return{b,full:b}}
  if(L.k==='rep'){const m=cfg.mats[L.m];if(!m)return{b:0,full:0};const pcs=L.i<0?cfg.items.filter(x=>x.a&&avail(x,L.m)).length:1;
   const u=L.d*pcs*L.n,b=u*m.m*cv[m.c];return{b,full:b,u}}
+ if(L.k==='upu'){const u=cfg.uniqs[L.i];if(!u)return{b:0,full:0};const base=u.v*cv[u.c];
+  const dif=base*(qP(L.to)-qP(L.fr))/100,po=poSteps(L.fr,L.to),pv=po*poUnit(),lab=L.fr<0?laborFix([base],false):0;
+  const b=(dif+pv+lab)*L.n;return{b,full:b,dif:dif*L.n,po:po*L.n,pv:pv*L.n,lab:lab*L.n}}
  if(L.k==='upq'){const m=cfg.mats[L.m];if(!m)return{b:0,full:0};
   const pcs=L.i<0?cfg.items.filter(x=>x.a&&avail(x,L.m)):[cfg.items[L.i]].filter(Boolean);
   let base=pcs.reduce((s,p)=>s+pieceBase(m,p),0);if(L.up&&canUp(L))base+=pcs.reduce((s,p)=>s+pieceBase(cfg.mats[m.u],p),0);
@@ -391,7 +395,7 @@ const fixSel=()=>{if(typeof selM==='number'&&!cfg.mats[selM])selM=0;if(selM==='s
 const pickHtml=(fixed,sel)=>{const gs={};cfg.mats.forEach((m,i)=>(gs[m.g||'Outros']??=[]).push(i));const multi=Object.keys(gs).length>1||fixed;
  const b=(k,t)=>`<button data-pk="${k}" aria-pressed="${k===sel}">${esc(t)}</button>`;
  return Object.entries(gs).map(([g,ix])=>(multi?`<span class="pg">${esc(g)}:</span>`:'')+ix.map(i=>b(i,cfg.mats[i].n)).join('')).join('')+
-  (fixed&&(cfg.shields.length||cfg.uniqs.length)?'<span class="pg">Preço fixo:</span>'+(cfg.shields.length?b('sh','Escudos'):'')+(cfg.uniqs.length?b('uq','Itens únicos'):''):'')};
+  (fixed===2?(cfg.uniqs.length?'<span class="pg">Preço fixo:</span>'+b('uq','Itens únicos'):''):fixed&&(cfg.shields.length||cfg.uniqs.length)?'<span class="pg">Preço fixo:</span>'+(cfg.shields.length?b('sh','Escudos'):'')+(cfg.uniqs.length?b('uq','Itens únicos'):''):'')};
 const pickClick=e=>{const k=e.target.dataset.pk;if(k==null)return;selM=/^\d+$/.test(k)?+k:k;store('forja-selm',selM);$('#mSearch').value='';renderMenu();renderAprim()};
 function renderMenu(){
  const q=$('#mSearch').value.trim().toLowerCase();
@@ -428,7 +432,8 @@ const matOpts=sel=>{const gs={};cfg.mats.forEach((m,i)=>(gs[m.g||'Outros']??=[])
 const itemOpts=(sel,mi)=>{const gs={};cfg.items.forEach((x,i)=>{if(avail(x,mi))(gs[x.g||'Outros']??=[]).push(i)});
  return Object.entries(gs).map(([g,ix])=>`<optgroup label="${esc(g)}">${ix.map(i=>`<option value="${i}"${i==sel?' selected':''}>${esc(cfg.items[i].n)}</option>`).join('')}</optgroup>`).join('')};
 const priceHtml=L=>esc(mix(rnd(calc(L).b)));
-const detHtml=L=>{if(isFix(L))return'';const c=calc(L),m=cfg.mats[L.m];if(!m)return'';
+const upDet=(L,c)=>`<span>${esc(qName(L.fr))} → ${esc(qName(L.to))}: <b>+${esc(mix(c.dif))}</b></span><span>Pó de forja: <b>${fmt(c.po)} × ${esc(mix(poUnit()))} = ${esc(mix(c.pv))}</b></span>${c.lab?`<span>Mão de obra mínima: <b>+${esc(mix(c.lab))}</b></span>`:''}`;
+const detHtml=L=>{if(isFix(L))return'';if(L.k==='upu')return cfg.uniqs[L.i]?upDet(L,calc(L)):'';const c=calc(L),m=cfg.mats[L.m];if(!m)return'';
  if(L.k==='rep')return`<span>${fmt(c.u)} minério(s) de ${esc(m.n)} × ${esc(mix(m.m*cv[m.c]))}</span>`;
  if(L.k==='upq')return`<span>${esc(qName(L.fr))} → ${esc(qName(L.to))}: <b>+${esc(mix(c.dif))}</b></span><span>Pó de forja: <b>${fmt(c.po)} × ${esc(mix(poUnit()))} = ${esc(mix(c.pv))}</b></span>${c.lab?`<span>Mão de obra mínima: <b>+${esc(mix(c.lab))}</b></span>`:''}`;
  const p=[`<span>${esc(m.n)}: <b>${esc(mix(c.b1))}</b></span>`];
@@ -437,13 +442,15 @@ const detHtml=L=>{if(isFix(L))return'';const c=calc(L),m=cfg.mats[L.m];if(!m)ret
  if(c.disc)p.push(`<span>Conjunto: <b>−${esc(mix(c.disc))}</b></span>`);
  return p.length>1?p.join(''):''};
 const F=(l,h)=>`<label class="f"><span>${l}</span>${h}</label>`;
-const LT={item:'Arma, ferramenta ou peça',set:'Armadura completa',shield:'Escudo',uniq:'Item único',skill:'Habilidade',upq:'Aprimorar qualidade',rep:'Reparo'};
+const LT={upu:'Aprimorar item único',item:'Arma, ferramenta ou peça',set:'Armadura completa',shield:'Escudo',uniq:'Item único',skill:'Habilidade',upq:'Aprimorar qualidade',rep:'Reparo'};
+const qft=(L,i)=>`<div class="ft">`+F('Qualidade atual',`<select data-i="${i}" data-f="fr" aria-label="Qualidade atual"><option value="-1"${L.fr<0?' selected':''}>Sem qualidade</option>${cfg.quals.slice(0,-1).map((q,k)=>`<option value="${k}"${k==L.fr?' selected':''}>${esc(q.n)}</option>`).join('')}</select>`)+'<span style="padding-bottom:10px">→</span>'+F('Qualidade nova',`<select data-i="${i}" data-f="to" aria-label="Qualidade nova">${cfg.quals.map((q,k)=>k>L.fr?`<option value="${k}"${k==L.to?' selected':''}>${esc(q.n)}</option>`:'').join('')}</select>`)+`</div>`;
 function lineHtml(L,i){
  let a,b,c;
  if(isFix(L)){a=F(FXT[L.k],`<select data-i="${i}" data-f="i" aria-label="${FXT[L.k]}">${opt(cfg[FIX[L.k]],L.i,fxLab)}</select>`);b='<span></span>';c='<span></span>'}
  else if(L.k==='rep'){a=F('Item',`<select data-i="${i}" data-f="i" aria-label="Item a reparar"><option value="-1"${L.i<0?' selected':''}>Armadura completa</option>${itemOpts(L.i,L.m)}</select>`);
   b=F('Material',`<select data-i="${i}" data-f="m" aria-label="Material">${matOpts(L.m)}</select>`);
   c=F('Durabilidade atual',`<select data-i="${i}" data-f="d" aria-label="Durabilidade">${[1,2,3,4].map(d=>`<option value="${d}"${d==L.d?' selected':''}>${repLab(d)}</option>`).join('')}</select>`)}
+ else if(L.k==='upu'){a=F('Item único',`<select data-i="${i}" data-f="i" aria-label="Item único a aprimorar">${opt(cfg.uniqs,L.i,x=>x.n)}</select>`);b='<span></span>';c=qft(L,i)}
  else if(L.k==='upq'){a=F('Item',`<select data-i="${i}" data-f="i" aria-label="Item a aprimorar"><option value="-1"${L.i<0?' selected':''}>Armadura completa</option>${itemOpts(L.i,L.m)}</select>`);
   b=F('Material',`<select data-i="${i}" data-f="m" aria-label="Material">${matOpts(L.m)}</select>`);
   c=`<div class="ft">`+F('Qualidade atual',`<select data-i="${i}" data-f="fr" aria-label="Qualidade atual"><option value="-1"${L.fr<0?' selected':''}>Sem qualidade</option>${cfg.quals.slice(0,-1).map((q,k)=>`<option value="${k}"${k==L.fr?' selected':''}>${esc(q.n)}</option>`).join('')}</select>`)+'<span style="padding-bottom:10px">→</span>'+F('Qualidade nova',`<select data-i="${i}" data-f="to" aria-label="Qualidade nova">${cfg.quals.map((q,k)=>k>L.fr?`<option value="${k}"${k==L.to?' selected':''}>${esc(q.n)}</option>`:'').join('')}</select>`)+`</div>`}
@@ -451,9 +458,9 @@ function lineHtml(L,i){
   b=F('Material',`<select data-i="${i}" data-f="m" aria-label="Material">${matOpts(L.m)}</select>`);
   c=F('Qualidade',`<select data-i="${i}" data-f="q" aria-label="Qualidade">${opt(cfg.quals,L.q,x=>x.n+(x.p?' +'+x.p+'%':''))}</select>`)}
  const up=canUp(L)?`<label class="upg"><input type="checkbox" data-i="${i}" data-f="up"${L.up?' checked':''}> Upgrade de ${esc(cfg.mats[cfg.mats[L.m].u].n)}</label>`:'';
- return`<div class="line${L.k==='upq'?' upl':''}"><div class="lt">${i+1}. ${LT[L.k]}</div><div class="it">${a}</div>${b}${c}<div class="lf">${F('Qtd',`<input type="number" min="1" value="${L.n}" data-i="${i}" data-f="n" aria-label="Quantidade">`)}<div class="pr"><span class="pl">Preço</span><span id="pr${i}">${priceHtml(L)}</span></div><button class="x" data-del="${i}" aria-label="Remover">×</button></div>${up}<div class="det" id="dt${i}">${detHtml(L)}</div></div>`;
+ return`<div class="line${L.k==='upq'||L.k==='upu'?' upl':''}"><div class="lt">${i+1}. ${LT[L.k]}</div><div class="it">${a}</div>${b}${c}<div class="lf">${F('Qtd',`<input type="number" min="1" value="${L.n}" data-i="${i}" data-f="n" aria-label="Quantidade">`)}<div class="pr"><span class="pl">Preço</span><span id="pr${i}">${priceHtml(L)}</span></div><button class="x" data-del="${i}" aria-label="Remover">×</button></div>${up}<div class="det" id="dt${i}">${detHtml(L)}</div></div>`;
 }
-const fixOrderAll=()=>{order=order.filter(L=>L&&(isFix(L)?cfg[FIX[L.k]][L.i]:L.k==='upq'?cfg.mats[L.m]&&cfg.quals[L.to]&&L.to>L.fr&&(L.i<0||avail(cfg.items[L.i],L.m)):L.k==='rep'?cfg.mats[L.m]&&(L.i<0||avail(cfg.items[L.i],L.m)):cfg.mats[L.m]&&cfg.quals[L.q]&&(L.k==='set'||avail(cfg.items[L.i],L.m))))};
+const fixOrderAll=()=>{order=order.filter(L=>L&&(isFix(L)?cfg[FIX[L.k]][L.i]:L.k==='upu'?cfg.uniqs[L.i]&&cfg.quals[L.to]&&L.to>L.fr:L.k==='upq'?cfg.mats[L.m]&&cfg.quals[L.to]&&L.to>L.fr&&(L.i<0||avail(cfg.items[L.i],L.m)):L.k==='rep'?cfg.mats[L.m]&&(L.i<0||avail(cfg.items[L.i],L.m)):cfg.mats[L.m]&&cfg.quals[L.q]&&(L.k==='set'||avail(cfg.items[L.i],L.m))))};
 const renderLines=()=>{$('#lines').innerHTML=order.length?order.map(lineHtml).join(''):'<div class="empty">Seu pedido está vazio. Escolha acima o que quer adicionar.</div>'};
 const prices=()=>order.forEach((L,i)=>{const e=document.getElementById('pr'+i),d=document.getElementById('dt'+i);if(e)e.innerHTML=priceHtml(L);if(d)d.innerHTML=detHtml(L)});
 function result(){
@@ -480,6 +487,7 @@ $('#addItem').onclick=()=>{const m=Math.min(2,cfg.mats.length-1);order.push({k:'
 $('#addSet').onclick=()=>{order.push({k:'set',m:Math.min(2,cfg.mats.length-1),q:0,n:1,up:0});refresh(1)};
 $('#addShield').onclick=()=>{if(!cfg.shields.length)return toast('Nenhum escudo cadastrado');order.push({k:'shield',i:0,n:1});refresh(1)};
 $('#addUniq').onclick=()=>{if(!cfg.uniqs.length)return toast('Nenhum item único cadastrado');order.push({k:'uniq',i:0,n:1});refresh(1)};
+const newUpu=()=>({k:'upu',i:0,fr:0,to:1,n:1});
 const newUpq=()=>{const m=Math.min(2,cfg.mats.length-1);return{k:'upq',i:firstAvail(m),m,fr:-1,to:0,n:1,up:0}};
 const newRep=()=>{const m=Math.min(2,cfg.mats.length-1);return{k:'rep',i:firstAvail(m),m,d:1,n:1}};
 $('#addRep').onclick=()=>{order.push(newRep());refresh(1)};
@@ -489,7 +497,7 @@ $('#clear').onclick=()=>{order=[];xd=0;$('#xDisc').value='';store('forja-xd',0);
 if(xd)$('#xDisc').value=xd;
 $('#xDisc').addEventListener('input',e=>{xd=Math.min(100,Math.max(0,num(e.target.value)));store('forja-xd',xd);result()});
 $('#copyQuote').onclick=()=>{const{tot,sub}=result();
- const ls=order.map(L=>{let nm;if(isFix(L))nm=FXT[L.k]+': '+fxLab(cfg[FIX[L.k]][L.i]||{n:'?'});else if(L.k==='rep')nm='Reparo de '+(L.i<0?'armadura completa':cfg.items[L.i]?.n)+' de '+cfg.mats[L.m]?.n+' (durabilidade '+repLab(L.d)+', '+fmt(calc(L).u)+' minério)';else if(L.k==='upq')nm='Aprimorar '+(L.i<0?'armadura completa':cfg.items[L.i]?.n)+' de '+cfg.mats[L.m]?.n+' ('+qName(L.fr)+' → '+qName(L.to)+', '+fmt(calc(L).po)+' pó)';else nm=(L.k==='set'?'Armadura completa':cfg.items[L.i]?.n)+' de '+cfg.mats[L.m]?.n+(L.up&&canUp(L)?' + upgrade '+cfg.mats[cfg.mats[L.m].u].n:'')+' ('+cfg.quals[L.q]?.n+')';
+ const ls=order.map(L=>{let nm;if(isFix(L))nm=FXT[L.k]+': '+fxLab(cfg[FIX[L.k]][L.i]||{n:'?'});else if(L.k==='rep')nm='Reparo de '+(L.i<0?'armadura completa':cfg.items[L.i]?.n)+' de '+cfg.mats[L.m]?.n+' (durabilidade '+repLab(L.d)+', '+fmt(calc(L).u)+' minério)';else if(L.k==='upu')nm='Aprimorar item único '+(cfg.uniqs[L.i]?.n||'?')+' ('+qName(L.fr)+' → '+qName(L.to)+', '+fmt(calc(L).po)+' pó)';else if(L.k==='upq')nm='Aprimorar '+(L.i<0?'armadura completa':cfg.items[L.i]?.n)+' de '+cfg.mats[L.m]?.n+' ('+qName(L.fr)+' → '+qName(L.to)+', '+fmt(calc(L).po)+' pó)';else nm=(L.k==='set'?'Armadura completa':cfg.items[L.i]?.n)+' de '+cfg.mats[L.m]?.n+(L.up&&canUp(L)?' + upgrade '+cfg.mats[cfg.mats[L.m].u].n:'')+' ('+cfg.quals[L.q]?.n+')';
   const c=calc(L);return`${L.n}x ${nm}: ${mix(rnd(c.b))}`+(c.b2?` (${cfg.mats[L.m].n} ${mix(c.b1)} + upgrade ${mix(c.b2)})`:'')});
  navigator.clipboard.writeText(ls.join('\n')+(xd>0?`\nDesconto: ${fmt(xd)}% (−${mix(sub-tot)})`:'')+`\nTotal: ${mix(tot)}`).then(()=>toast('Orçamento copiado'),()=>toast('Não foi possível copiar'))};
 
@@ -538,7 +546,7 @@ tab.addEventListener('change',e=>{const d=e.target.dataset;if(d.a==='mats'&&(d.k
 tab.addEventListener('click',e=>{const t=e.target;if(!t.dataset.rm||!isOwner)return;const a=t.dataset.rm,i=+t.dataset.i;cfg[a].splice(i,1);
  if(a==='mats'){cfg.mats.forEach(m=>{if(m.u==i)m.u=-1;else if(m.u>i)m.u--});cfg.items.forEach(x=>x.no=(x.no||[]).filter(n=>n!=i).map(n=>n>i?n-1:n))}
  const key=a==='mats'?'m':'i';
- order=order.filter(L=>{const uses=(a==='mats'&&!isFix(L))||(a==='items'&&(L.k==='item'||((L.k==='upq'||L.k==='rep')&&L.i>=0)))||(a==='skills'&&L.k==='skill')||(a==='uniqs'&&L.k==='uniq')||(a==='shields'&&L.k==='shield');if(!uses)return true;if(L[key]===i)return false;if(L[key]>i)L[key]--;return true});
+ order=order.filter(L=>{const uses=(a==='mats'&&!isFix(L))||(a==='items'&&(L.k==='item'||((L.k==='upq'||L.k==='rep')&&L.i>=0)))||(a==='skills'&&L.k==='skill')||(a==='uniqs'&&(L.k==='uniq'||L.k==='upu'))||(a==='shields'&&L.k==='shield');if(!uses)return true;if(L[key]===i)return false;if(L[key]>i)L[key]--;return true});
  renderCfg();cfgChanged()});
 let dirty=0;
 $('#addMat').onclick=()=>{cfg.mats.push({n:'Novo material',c:1,m:1,f:0,u:-1,g:(cfg.mats[cfg.mats.length-1]||{}).g||'Modpack'});renderMats();renderItems();cfgChanged()};
@@ -561,10 +569,12 @@ function renderAprim(){
  $('#poUnit').textContent=mix(poUnit());$('#noQv').textContent=fmt(cfg.noQ)+'%';$('#minQv').textContent=mix(minUnit());
  const qh=steps.map(s=>`<th>→ ${esc(qName(s.to))}</th>`).join('');
  const cell=(m,pcs,isSet)=>steps.map(s=>{const base=pcs.reduce((a,p)=>a+pieceBase(m,p),0);let d=base*(qP(s.to)-qP(s.fr))/100;if(isSet)d*=1-cfg.setDisc/100;return`<td>${short(d+s.po*pcs.length*poUnit()+(s.fr<0?laborFix(pcs.map(p=>pieceBase(m,p)),isSet):0))}</td>`}).join('');
- fixSel();const sm=typeof selM==='number'?selM:0;$('#aprimPick').innerHTML=pickHtml(0,sm);
+ fixSel();const sm=typeof selM==='number'?selM:selM==='uq'?'uq':0;$('#aprimPick').innerHTML=pickHtml(2,sm);
  const mg={};cfg.mats.forEach((m,mi)=>{if(mi!==sm)return;const its=cfg.items.filter(x=>avail(x,mi));if(!its.length)return;const setIt=its.filter(x=>x.a);
   const rows=its.map(x=>`<tr><td>${esc(x.n)}</td>${cell(m,[x])}</tr>`).join('')+(setIt.length?`<tr class="sum"><td>Armadura completa</td>${cell(m,setIt,1)}</tr>`:'');
   (mg[m.g||'Outros']??=[]).push(`<article class="card"><div class="mh"><i class="chip" style="background:${COL[m.c]||'#888'}"></i><h2>${esc(m.n)}</h2></div><div class="scroll"><table class="mt-tab"><thead><tr><th>Item</th>${qh}</tr></thead><tbody>${rows}</tbody></table></div></article>`)});
+ if(sm==='uq'){const ucell=u=>steps.map(s=>{const base=u.v*cv[u.c];return`<td>${short(base*(qP(s.to)-qP(s.fr))/100+s.po*poUnit()+(s.fr<0?laborFix([base],false):0))}</td>`}).join('');
+  mg['Itens únicos']=[`<article class="card"><p class="unit" style="margin-top:0">O preço do item único conta como Bem forjado.</p><div class="scroll"><table class="mt-tab"><thead><tr><th>Item</th>${qh}</tr></thead><tbody>${cfg.uniqs.map(u=>`<tr><td>${esc(u.n)}</td>${ucell(u)}</tr>`).join('')}</tbody></table></div></article>`]}
  $('#aprimMenu').innerHTML=Object.entries(mg).map(([g,hs])=>`<h2 class="mcat">${esc(g)}</h2><div class="menu">${hs.join('')}</div>`).join('');
 }
 function renderHabil(){
@@ -579,6 +589,8 @@ function renderRep(){
   Object.entries(mg).map(([g,ms])=>`<tr class="grp"><td colspan="6">${esc(g)}</td></tr>`+ms.map(m=>`<tr><td>${esc(m.n)}</td><td>${esc(mix(u(m)))}</td>${[1,2,3,4].map(d=>`<td>${short(u(m)*d)}</td>`).join('')}</tr>`).join('')).join('')+'</tbody>';
 }
 $('#repGo').onclick=()=>{order.push(newRep());show('pedido');refresh(1);toast('Reparo adicionado: escolha o item, o material e a durabilidade')};
+$('#addUpu').onclick=()=>{if(!cfg.uniqs.length)return toast('Nenhum item único cadastrado');order.push(newUpu());refresh(1)};
+$('#upuGo').onclick=()=>{if(!cfg.uniqs.length)return toast('Nenhum item único cadastrado');order.push(newUpu());show('pedido');refresh(1);toast('Aprimoramento de item único adicionado')};
 $('#upqGo').onclick=()=>{order.push(newUpq());show('pedido');refresh(1);toast('Aprimoramento adicionado: escolha o item e as qualidades')};
 
 /* ---------- Comissão ---------- */
