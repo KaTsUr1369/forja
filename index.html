@@ -200,6 +200,10 @@ th{font-size:13px;color:var(--mut);font-weight:600}
    <p class="hint">Lista própria só de escudos, com preço fixo (vanilla e de mods).</p>
    <div class="scroll"><table id="shields" class="stack"></table></div>
    <div class="row"><button class="btn ghost" id="addSh">+ Escudo</button></div>
+   <h3>Preço de compra (ferreiros)</h3>
+   <p class="hint">Quanto os ferreiros pagam por unidade de material. Aparece na aba Preço de compra.</p>
+   <div class="scroll"><table id="buys" class="stack"></table></div>
+   <div class="row"><button class="btn ghost" id="addBuy">+ Material de compra</button></div>
    <h3>Habilidades (armas únicas)</h3>
    <p class="hint">Aprimoramentos de habilidade com preço fixo. Aparecem na aba Habilidades.</p>
    <div class="scroll"><table id="skills" class="stack"></table></div>
@@ -254,6 +258,20 @@ th{font-size:13px;color:var(--mut);font-weight:600}
   <p class="hint">São 4 faixas de durabilidade: <b>100% a 76%</b> = 1 minério, <b>75% a 51%</b> = 2, <b>50% a 26%</b> = 3 e <b>25% a 0%</b> = 4 minérios do material do item. O preço é o do minério na tabela, sem depender da qualidade. Armadura completa = minérios de cada peça.</p>
   <div class="scroll"><table class="mt-tab" id="repTab"></table></div>
   <div class="row"><button class="btn" id="repGo">+ Reparo no pedido</button></div>
+ </div>
+</section>
+
+<section id="v-compra" hidden>
+ <div class="grid">
+  <div class="card"><h2 class="step">1. Quanto você vai comprar?</h2>
+   <p class="hint">Preço de cada unidade para os ferreiros. Digite a quantidade de cada material.</p>
+   <div class="scroll"><table class="mt-tab" id="buyTab"></table></div>
+   <div class="row"><button class="btn ghost" id="buyClr">Limpar</button></div>
+  </div>
+  <aside class="card res" aria-live="polite"><h2 class="step">2. Total da compra</h2>
+   <div class="total" id="buyTot"></div>
+   <p class="hint" id="buyList"></p>
+  </aside>
  </div>
 </section>
 
@@ -320,6 +338,7 @@ function sanitize(c){
  if(Array.isArray(c.shields))o.shields=fx(c.shields);else o.items=o.items.filter(x=>x.n.trim().toLowerCase()!=='escudo');
  o.setDisc=Math.min(100,Math.max(0,num(c.setDisc,25)));
  o.com=Math.min(100,Math.max(0,num(c.com,10)));
+ o.buy=Array.isArray(c.buy)?fx(c.buy):o.mats.map(m=>({n:m.n,v:m.m,c:m.c})).concat([{n:'Pó de forja',v:o.po.v,c:o.po.c}]);
  o.uqStep={v:Math.max(0,num(c.uqStep&&c.uqStep.v,2)),c:ix(c.uqStep&&c.uqStep.c,nc,Math.min(2,nc-1))};
  o.round=['up','near','down','none'].includes(c.round)?c.round:'up';
  o.notes=String(c.notes??'');return o;
@@ -519,6 +538,7 @@ function renderCfg(){
  $('#setDisc').value=cfg.setDisc;$('#round').value=cfg.round;$('#uqV').value=cfg.uqStep.v;$('#uqC').innerHTML=cs(cfg.uqStep.c);
  renderMats();renderItems();
  $('#uniqs').innerHTML='<thead><tr><th>Item</th><th>Preço</th><th>Moeda</th><th></th></tr></thead><tbody>'+cfg.uniqs.map((u,i)=>`<tr><td>${inp('uniqs',i,'n',u.n)}</td><td>${inp('uniqs',i,'v',u.v,'class="num" type="number" step="any" min="0"')}</td><td><select data-a="uniqs" data-i="${i}" data-k="c">${cs(u.c)}</select></td><td>${del('uniqs',i)}</td></tr>`).join('')+'</tbody>';
+ $('#buys').innerHTML='<thead><tr><th>Material</th><th>Preço</th><th>Moeda</th><th></th></tr></thead><tbody>'+cfg.buy.map((u,i)=>`<tr><td>${inp('buy',i,'n',u.n)}</td><td>${inp('buy',i,'v',u.v,'class="num" type="number" step="any" min="0"')}</td><td><select data-a="buy" data-i="${i}" data-k="c">${cs(u.c)}</select></td><td>${del('buy',i)}</td></tr>`).join('')+'</tbody>';
  $('#shields').innerHTML='<thead><tr><th>Item</th><th>Preço</th><th>Moeda</th><th></th></tr></thead><tbody>'+cfg.shields.map((u,i)=>`<tr><td>${inp('shields',i,'n',u.n)}</td><td>${inp('shields',i,'v',u.v,'class="num" type="number" step="any" min="0"')}</td><td><select data-a="shields" data-i="${i}" data-k="c">${cs(u.c)}</select></td><td>${del('shields',i)}</td></tr>`).join('')+'</tbody>';
 }
 function renderRules(){
@@ -556,6 +576,7 @@ let dirty=0;
 $('#addMat').onclick=()=>{cfg.mats.push({n:'Novo material',c:1,m:1,f:0,u:-1,g:(cfg.mats[cfg.mats.length-1]||{}).g||'Modpack'});renderMats();renderItems();cfgChanged()};
 $('#addIt').onclick=()=>{$('#itSearch').value='';cfg.items.push({n:'Novo item',q:1,a:0,g:'Outros',no:[]});renderItems();cfgChanged()};
 $('#addSk').onclick=()=>{cfg.skills.push({w:(cfg.uniqs[0]||{}).n||'Arma única',n:'Nova habilidade',v:1,c:2});renderCfg();cfgChanged()};
+$('#addBuy').onclick=()=>{cfg.buy.push({n:'Novo material',v:1,c:1});renderCfg();cfgChanged()};
 $('#addSh').onclick=()=>{cfg.shields.push({n:'Novo escudo',v:1,c:1});renderCfg();cfgChanged()};
 $('#addUq').onclick=()=>{cfg.uniqs.push({n:'Novo item único',v:1,c:1});renderCfg();cfgChanged()};
 $('#notes').addEventListener('input',e=>{if(!isOwner)return;cfg.notes=e.target.value;$('#notesView').textContent=cfg.notes;cfgChanged()});
@@ -610,19 +631,28 @@ $('#comCoins').addEventListener('input',e=>{const c=e.target.dataset.cc;if(c==nu
 $('#comP').addEventListener('input',e=>{if(!isOwner)return;cfg.com=Math.min(100,Math.max(0,num(e.target.value)));cfgChanged();renderCom()});
 $('#comUse').onclick=()=>{const{tot}=result();comV=cfg.coinN.map(()=>0);split(tot).forEach(([v,c])=>comV[c]=v);$('#comCoins').innerHTML='';renderCom();toast(order.length?'Usando o total do pedido':'O pedido está vazio')};
 $('#comClr').onclick=()=>{comV=[];$('#comCoins').innerHTML='';renderCom()};
-const staff=location.hash==='#comissao'||!!load('forja-staff',0);if(location.hash==='#comissao')store('forja-staff',1);
-const NAMES={comissao:'Comissão',cardapio:'Cardápio',pedido:'Fazer pedido',servicos:'Serviços',aprim:'Aprimorar qualidade',habil:'Habilidades',reparo:'Reparo',tabela:'Tabela de preços',regras:'Regras'};
+/* ---------- Preço de compra ---------- */
+let buyQ=load('forja-buyq',[]);
+function buyTotals(){let t=0;const ls=[];cfg.buy.forEach((u,i)=>{const q=Math.max(0,num(buyQ[i]));if(!q)return;const v=q*u.v*cv[u.c];t+=v;ls.push(`${fmt(q)}× ${u.n}`);const e=document.getElementById('bs'+i);if(e)e.textContent=mix(v)});
+ cfg.buy.forEach((u,i)=>{if(!num(buyQ[i])){const e=document.getElementById('bs'+i);if(e)e.textContent='—'}});
+ $('#buyTot').textContent=mix(rnd(t));$('#buyList').textContent=ls.length?ls.join(' · '):'Digite as quantidades para ver o total.';store('forja-buyq',buyQ)}
+function renderBuy(){const box=$('#buyTab');if(box.contains(document.activeElement))return buyTotals();
+ box.innerHTML='<thead><tr><th>Material</th><th>Preço por unidade</th><th>Qtd</th><th>Subtotal</th></tr></thead><tbody>'+cfg.buy.map((u,i)=>`<tr><td>${esc(u.n)}</td><td>${esc(mix(u.v*cv[u.c]))}</td><td><input class="num" type="number" min="0" step="1" inputmode="numeric" data-bq="${i}" value="${num(buyQ[i])||''}" placeholder="0" aria-label="Quantidade de ${esc(u.n)}"></td><td id="bs${i}">—</td></tr>`).join('')+'</tbody>';buyTotals()}
+$('#buyTab').addEventListener('input',e=>{const i=e.target.dataset.bq;if(i==null)return;buyQ[i]=Math.max(0,num(e.target.value));buyTotals()});
+$('#buyClr').onclick=()=>{buyQ=[];$('#buyTab').innerHTML='';renderBuy()};
+const SH=['#comissao','#compra'];const staff=SH.includes(location.hash)||!!load('forja-staff',0);if(SH.includes(location.hash))store('forja-staff',1);
+const NAMES={compra:'Preço de compra',comissao:'Comissão',cardapio:'Cardápio',pedido:'Fazer pedido',servicos:'Serviços',aprim:'Aprimorar qualidade',habil:'Habilidades',reparo:'Reparo',tabela:'Tabela de preços',regras:'Regras'};
 const SUBS=['aprim','habil','reparo'];let sub='aprim';
-let views=['cardapio','pedido','servicos','regras'].concat(staff?['comissao']:[]),cur='cardapio';
+let views=['cardapio','pedido','servicos','regras'].concat(staff?['compra','comissao']:[]),cur='cardapio';
 function buildNav(){$('#nav').innerHTML=views.map(v=>`<button role="tab" data-t="${v}" aria-selected="${v===cur}">${NAMES[v]}</button>`).join('')}
 function show(t){if(SUBS.includes(t)){sub=t;t='servicos'}if(!views.includes(t))t='cardapio';cur=t;buildNav();Object.keys(NAMES).forEach(v=>$('#v-'+v).hidden=!(v===t||(t==='servicos'&&v===sub)));
  if(t==='servicos'){$('#svcNav').innerHTML=SUBS.map(v=>`<button data-sv="${v}" aria-pressed="${v===sub}">${NAMES[v]}</button>`).join('');if(sub==='aprim')renderAprim();if(sub==='habil')renderHabil();if(sub==='reparo')renderRep()}
- if(t==='cardapio')renderMenu();if(t==='regras')renderRules();if(t==='comissao')renderCom();if(t==='tabela')renderCfg();
+ if(t==='cardapio')renderMenu();if(t==='regras')renderRules();if(t==='comissao')renderCom();if(t==='compra')renderBuy();if(t==='tabela')renderCfg();
  if(t==='pedido'&&dirty){dirty=0;fixOrderAll();refresh(1)}}
 $('#nav').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;show(t);try{history.replaceState(null,'','#'+t)}catch(x){}});
 $('#svcNav').addEventListener('click',e=>{const v=e.target.dataset.sv;if(!v)return;show(v);try{history.replaceState(null,'','#'+v)}catch(x){}});
 $('#matPick').addEventListener('click',pickClick);$('#aprimPick').addEventListener('click',pickClick);
-function renderAllViews(){calcCv();fixOrderAll();renderMenu();renderAprim();renderHabil();renderRep();renderRules();renderCom();refresh(1);if(isOwner&&!tab.contains(document.activeElement))renderCfg()}
+function renderAllViews(){calcCv();fixOrderAll();renderMenu();renderAprim();renderHabil();renderRep();renderRules();renderCom();renderBuy();refresh(1);if(isOwner&&!tab.contains(document.activeElement))renderCfg()}
 
 calcCv();renderAllViews();show(location.hash.slice(1));
 
@@ -647,7 +677,7 @@ async function ghReq(method,body){
   headers:{Authorization:'Bearer '+GH.tok,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined});
  if(!r.ok)throw r.status;return r.json()}
 const ghErr=e=>e===401?'Chave inválida ou expirada.':(e===403||e===404)?'A chave não tem permissão de escrita neste repositório.':'Não foi possível falar com o GitHub. Tente de novo.';
-function enterOwner(){isOwner=true;views=['cardapio','pedido','servicos','comissao','tabela','regras'];
+function enterOwner(){isOwner=true;views=['cardapio','pedido','servicos','compra','comissao','tabela','regras'];
  ['#pubBox'].forEach(x=>$(x).hidden=false);$('#ownerLogin').hidden=true;$('#htmlCard').hidden=true;$('#notes').hidden=false;$('#notesView').hidden=true;
  const dr=load('forja-draft',null);if(dr){cfg=sanitize(dr);pending=1;renderAllViews();setPub('Rascunho não publicado recuperado.','warn')}
  show('tabela')}
@@ -682,7 +712,7 @@ else(async()=>{
  const timer=setTimeout(()=>{if(!live)setSt('Mostrando a última tabela salva neste aparelho — pode estar desatualizada','warn')},10000);
  let user=null;try{user=await window.claude?.use('user')}catch(e){}
  try{isOwner=!!(await user?.isOwner())}catch(e){isOwner=false}
- if(isOwner){views=['cardapio','pedido','servicos','comissao','tabela','regras'];$('#shareBox').hidden=false;$('#notes').hidden=false;$('#notesView').hidden=true;show(cur)}
+ if(isOwner){views=['cardapio','pedido','servicos','compra','comissao','tabela','regras'];$('#shareBox').hidden=false;$('#notes').hidden=false;$('#notesView').hidden=true;show(cur)}
  try{db=await window.claude?.use('db')}catch(e){db=null}
  if(!db){clearTimeout(timer);setSt(isOwner?'Sem conexão com o banco: as mudanças ficam só neste aparelho':'Entre na sua conta Claude para ver os preços ao vivo','warn');return}
  ref=db.doc('menu/main');
