@@ -646,7 +646,7 @@ $('#buyClr').onclick=()=>{buyQ=[];$('#buyTab').innerHTML='';renderBuy()};
 const SH=['#comissao','#compra'];const staff=SH.includes(location.hash)||!!load('forja-staff',0);if(SH.includes(location.hash))store('forja-staff',1);
 const NAMES={compra:'Preço de compra',comissao:'Comissão',cardapio:'Cardápio',pedido:'Fazer pedido',servicos:'Serviços',aprim:'Aprimorar qualidade',habil:'Habilidades',reparo:'Reparo',tabela:'Tabela de preços',regras:'Regras'};
 const SUBS=['aprim','habil','reparo'];let sub='aprim';
-let views=['cardapio','pedido','servicos','regras'].concat(staff?['compra','comissao']:[]),cur='cardapio';
+let views=['cardapio','pedido','servicos','compra','regras'].concat(staff?['comissao']:[]),cur='cardapio';
 function buildNav(){$('#nav').innerHTML=views.map(v=>`<button role="tab" data-t="${v}" aria-selected="${v===cur}">${NAMES[v]}</button>`).join('')}
 function show(t){if(SUBS.includes(t)){sub=t;t='servicos'}if(!views.includes(t))t='cardapio';cur=t;buildNav();Object.keys(NAMES).forEach(v=>$('#v-'+v).hidden=!(v===t||(t==='servicos'&&v===sub)));
  if(t==='servicos'){$('#svcNav').innerHTML=SUBS.map(v=>`<button data-sv="${v}" aria-pressed="${v===sub}">${NAMES[v]}</button>`).join('');if(sub==='aprim')renderAprim();if(sub==='habil')renderHabil();if(sub==='reparo')renderRep()}
