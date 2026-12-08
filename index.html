@@ -201,7 +201,7 @@ th{font-size:13px;color:var(--mut);font-weight:600}
    <div class="scroll"><table id="shields" class="stack"></table></div>
    <div class="row"><button class="btn ghost" id="addSh">+ Escudo</button></div>
    <h3>Preço de compra (ferreiros)</h3>
-   <p class="hint">Quanto o ferreiro paga a outros jogadores por unidade de material. O padrão é metade do preço de venda do material, para sobrar o ganho do trabalhador. Aparece na aba Preço de compra.</p>
+   <p class="hint">Quanto o ferreiro paga a outros jogadores por unidade de material. O padrão é 35% do preço de venda do material, para sobrar o ganho do trabalhador. Aparece na aba Preço de compra.</p>
    <div class="scroll"><table id="buys" class="stack"></table></div>
    <div class="row"><button class="btn ghost" id="addBuy">+ Material de compra</button></div>
    <h3>Habilidades (armas únicas)</h3>
@@ -338,9 +338,9 @@ function sanitize(c){
  if(Array.isArray(c.shields))o.shields=fx(c.shields);else o.items=o.items.filter(x=>x.n.trim().toLowerCase()!=='escudo');
  o.setDisc=Math.min(100,Math.max(0,num(c.setDisc,25)));
  o.com=Math.min(100,Math.max(0,num(c.com,10)));
- /* compra padrão: metade do preço do material (mínimo 1 da menor moeda); o Pó de forja tem preço fixo */
+ /* compra padrão: 35% do preço do material (mínimo 1 da menor moeda); o Pó de forja tem preço fixo */
  const cvx=[1];o.rates.forEach((r,i)=>cvx.push(cvx[i]*r));
- const half=m=>{const b=Math.max(1,Math.ceil(m.m*cvx[m.c]/2-1e-9));return{n:m.n,v:+(b/cvx[m.c]).toFixed(6),c:m.c}};
+ const half=m=>{const b=Math.max(1,Math.ceil(m.m*cvx[m.c]*0.35-1e-9));return{n:m.n,v:+(b/cvx[m.c]).toFixed(6),c:m.c}};
  o.buy=Array.isArray(c.buy)?fx(c.buy):o.mats.map(half).concat([{n:'Pó de forja',v:o.po.v,c:o.po.c}]);
  o.uqStep={v:Math.max(0,num(c.uqStep&&c.uqStep.v,2)),c:ix(c.uqStep&&c.uqStep.c,nc,Math.min(2,nc-1))};
  o.round=['up','near','down','none'].includes(c.round)?c.round:'up';
