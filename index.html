@@ -49,7 +49,7 @@ textarea{min-height:140px;resize:vertical}
 .btn:hover{background:#f0b04e}.btn:active{transform:translateY(1px)}
 .ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}.ghost:hover{background:var(--soft);border-color:var(--mut)}
 .mt-tab .btn{white-space:nowrap}
-#vips select[data-k=w]{min-width:170px}#vips input[data-k=n]{min-width:240px}
+#vips input[data-k=n]{min-width:170px}#vips .ft{min-width:190px}#vips input.num{width:80px;flex:none}#vips th{white-space:nowrap}
 .x{background:transparent;border:0;color:var(--mut);cursor:pointer;min-width:44px;min-height:44px;font-size:22px;border-radius:50%}
 .x:hover{color:#c0392b;background:var(--soft)}
 .grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
@@ -193,7 +193,7 @@ th{font-size:14px;color:var(--mut);font-weight:600}
   <h2 class="step">1. O que você quer adicionar?</h2>
   <div class="pick addrow"><button id="addItem">+ Item separado</button><button id="addSet">+ Armadura completa</button><button id="addShield">+ Escudo</button></div>
   <div class="pick addrow"><button id="addUniq">+ Item único</button><button id="addUpu">+ Aprimoramento de item único</button><button id="addUqq">+ Qualidade de item único</button></div>
-  <div class="pick addrow"><button id="addUpq">+ Aprimorar qualidade</button><button id="addRep">+ Reparo</button><button id="addVipO">+ Aprimoramento VIP</button></div>
+  <div class="pick addrow"><button id="addUpq">+ Aprimorar qualidade</button><button id="addRep">+ Reparo</button><button id="addVipO">+ Qualidade VIP</button></div>
   <div class="pick addrow"><button id="clear" class="clr">Limpar</button></div>
   <h2 class="step mt">2. Escolha os detalhes</h2>
   <div id="lines"></div>
@@ -259,10 +259,9 @@ th{font-size:14px;color:var(--mut);font-weight:600}
    <div class="row"><button class="btn ghost" id="addIt">+ Item</button></div>
   </div>
  </div>
- <div class="card mt"><h2>Aprimoramentos VIP</h2>
-  <p class="hint">Preço fixo de cada aprimoramento, separado por tipo: Arma 3D (mais dano, mais cara), Arma 2D (menos dano, mais barata) ou Multitool (paxel). Aparecem na aba Aprimorar VIP.</p>
-  <div class="scroll"><table id="vips" class="stack"></table></div>
-  <div class="row"><button class="btn ghost" id="addVip">+ Aprimoramento VIP</button></div>
+ <div class="card mt"><h2>Qualidade VIP</h2>
+  <p class="hint">Preço fixo para subir cada nível de qualidade dos itens VIP. Arma 3D (mais dano, mais cara), Arma 2D (menos dano, mais barata) e Multitool (paxel). Aparece na aba Qualidade VIP.</p>
+  <div class="scroll"><table id="vips"></table></div>
  </div>
  <div class="card mt" id="htmlCard"><h2>Cardápio em HTML (sem conta Claude)</h2>
   <p class="hint">Gera um arquivo .html com os preços de agora: cardápio, calculadora e regras. Funciona em qualquer navegador, sem login. Mande no Discord/WhatsApp ou hospede (GitHub Pages, Netlify Drop). Sempre que mudar preços, gere de novo e substitua o arquivo.</p>
@@ -308,7 +307,7 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 </section>
 
 <section id="v-vip" hidden>
- <p class="hint">Aprimoramentos de armas e multitools VIP, com preço fixo. Armas 3D dão mais dano e custam mais; armas 2D custam menos. Multitool (paxel) tem um preço só. Clique em “+ Pedido” para somar na calculadora.</p>
+ <p class="hint">Preço para subir a qualidade de armas e multitools VIP. Armas 3D dão mais dano e custam mais; armas 2D custam menos; multitool (paxel) tem um preço só. Cada coluna é o preço de subir um nível — para pular vários, some as colunas.</p>
  <div id="vipMenu"></div>
 </section>
 
@@ -359,9 +358,10 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 <script>
 {
 const EMBED={"cfg":{"rates":[10,10,10,10],"coinN":["Bronze","Prata","Ouro","Diamante","Netherite"],"mats":[{"n":"Couro","c":0,"m":1,"f":0,"u":-1,"g":"Vanilla"},{"n":"Ouro","c":0,"m":2,"f":0,"u":-1,"g":"Vanilla"},{"n":"Ferro","c":1,"m":2,"f":0,"u":-1,"g":"Vanilla"},{"n":"Diamante","c":1,"m":5,"f":0,"u":4,"g":"Vanilla"},{"n":"Netherite","c":3,"m":1.05,"f":1,"u":-1,"g":"Vanilla"},{"n":"Steel","c":1,"m":3,"f":0,"u":-1,"g":"Noveris"}],"quals":[{"n":"Bem forjado","p":0},{"n":"Refinado","p":25},{"n":"Perfeito","p":50},{"n":"Obra-prima","p":100}],"setDisc":25,"round":"up","items":[{"n":"Capacete","q":5,"a":1,"g":"Armadura","no":[5]},{"n":"Peitoral","q":8,"a":1,"g":"Armadura","no":[5]},{"n":"Calça","q":7,"a":1,"g":"Armadura","no":[5]},{"n":"Bota","q":4,"a":1,"g":"Armadura","no":[5]},{"n":"Espada","q":2,"a":0,"g":"Arma","no":[0]},{"n":"Machado","q":3,"a":0,"g":"Ferramenta","no":[0,5]},{"n":"Picareta","q":3,"a":0,"g":"Ferramenta","no":[0,5]},{"n":"Pá","q":1,"a":0,"g":"Ferramenta","no":[0,5]},{"n":"Enxada","q":2,"a":0,"g":"Ferramenta","no":[0,5]},{"n":"Sai","q":3,"a":0,"g":"Arma","no":[0,1,2,3,4]},{"n":"Adaga","q":2,"a":0,"g":"Arma","no":[4,2,3,0,1]},{"n":"Glaive","q":3,"a":0,"g":"Arma","no":[4,3,2,1,0]},{"n":"Manoplas","q":4,"a":0,"g":"Arma","no":[3,2,1,0,4]},{"n":"Mace","q":4,"a":0,"g":"Arma","no":[0,1,2,3,4]},{"n":"Espada","q":3,"a":0,"g":"Arma","no":[0,2,1,3,4]}],"uniqs":[{"n":"Padrão","v":8,"c":2},{"n":"Arco","v":6,"c":2},{"n":"Staff's","v":1,"c":3},{"n":"Escudo","v":6,"c":2},{"n":"Bestas","v":7,"c":2}],"shields":[{"n":"Escudo Padrão","v":1.5,"c":1}],"notes":""},"at":null,"remote":"precos.json","gh":{"owner":"KaTsUr1369","repo":"forja","path":"precos.json"}};
+const VIPT=['Arma 3D','Arma 2D','Multitool (paxel)'];
 const DEF={rates:[10,10,10,10],coinN:['Bronze','Prata','Ouro','Diamante','Netherite'],
  mats:[{n:'Couro',c:0,m:1,f:0,u:-1,g:'Vanilla'},{n:'Ouro',c:0,m:2,f:0,u:-1,g:'Vanilla'},{n:'Ferro',c:1,m:2,f:0,u:-1,g:'Vanilla'},{n:'Diamante',c:1,m:5,f:0,u:4,g:'Vanilla'},{n:'Netherite',c:3,m:1.05,f:1,u:-1,g:'Vanilla'}],
- quals:[{n:'Bem forjado',p:0,po:1},{n:'Refinado',p:25,po:2},{n:'Perfeito',p:50,po:4},{n:'Obra-prima',p:100,po:8}],po:{v:8,c:0},noQ:25,minQ:{v:1,c:1},skills:[],vip:[],
+ quals:[{n:'Bem forjado',p:0,po:1},{n:'Refinado',p:25,po:2},{n:'Perfeito',p:50,po:4},{n:'Obra-prima',p:100,po:8}],po:{v:8,c:0},noQ:25,minQ:{v:1,c:1},skills:[],
  setDisc:25,round:'up',com:10,uqStep:{v:2,c:2},
  items:[{n:'Capacete',q:5,a:1,g:'Armadura',no:[]},{n:'Peitoral',q:8,a:1,g:'Armadura',no:[]},{n:'Calça',q:7,a:1,g:'Armadura',no:[]},{n:'Bota',q:4,a:1,g:'Armadura',no:[]},
   {n:'Espada',q:2,a:0,g:'Arma',no:[0]},{n:'Machado',q:3,a:0,g:'Ferramenta',no:[0]},{n:'Picareta',q:3,a:0,g:'Ferramenta',no:[0]},{n:'Pá',q:1,a:0,g:'Ferramenta',no:[0]},{n:'Enxada',q:2,a:0,g:'Ferramenta',no:[0]}],
@@ -384,7 +384,6 @@ function sanitize(c){
  o.mats.forEach(m=>{m.u=Math.trunc(m.u);if(!(m.u>=0&&m.u<o.mats.length))m.u=-1});
  if(Array.isArray(c.quals))o.quals=c.quals.map((q,i)=>({n:String(q.n??''),p:num(q.p),po:Math.max(0,num(q.po,[1,2,4,8][i]??0))}));
  o.po={v:Math.max(0,num(c.po&&c.po.v,8)),c:ix(c.po&&c.po.c,nc,0)};o.noQ=Math.min(100,Math.max(0,num(c.noQ,25)));o.minQ={v:Math.max(0,num(c.minQ&&c.minQ.v,1)),c:ix(c.minQ&&c.minQ.c,nc,1)};
- if(Array.isArray(c.vip))o.vip=c.vip.map(k=>({w:String(k.w??''),n:String(k.n??''),v:Math.max(0,num(k.v)),c:ix(k.c,nc)}));
  if(Array.isArray(c.skills))o.skills=c.skills.map(k=>({w:String(k.w??''),n:String(k.n??''),v:Math.max(0,num(k.v)),c:ix(k.c,nc)}));
  if(Array.isArray(c.items))o.items=c.items.map(x=>({n:String(x.n??''),q:Math.max(0,num(x.q)),a:x.a?1:0,g:String(x.g??''),no:Array.isArray(x.no)?[...new Set(x.no.map(v=>Math.trunc(num(v,-1))))].filter(v=>v>=0&&v<o.mats.length):[]}));
  const fx=a=>a.map(u=>({n:String(u.n??''),v:Math.max(0,num(u.v)),c:ix(u.c,nc)}));
@@ -398,6 +397,7 @@ function sanitize(c){
  o.buy=Array.isArray(c.buy)?fx(c.buy):o.mats.map(half).concat([{n:'Pó de forja',v:o.po.v,c:o.po.c}]);
  o.uqStep={v:Math.max(0,num(c.uqStep&&c.uqStep.v,2)),c:ix(c.uqStep&&c.uqStep.c,nc,Math.min(2,nc-1))};
  o.round=['up','near','down','none'].includes(c.round)?c.round:'up';
+ o.vipq=VIPT.map((dn,t)=>{const s=Array.isArray(c.vipq)?c.vipq[t]:null;return{n:String(s?.n??dn),p:o.quals.map((_,j)=>{const x=s&&Array.isArray(s.p)?s.p[j]:null;return{v:Math.max(0,num(x?.v)),c:ix(x?.c,nc,Math.min(2,nc-1))}})}});
  o.notes=String(c.notes??'');return o;
 }
 let cfg=EMBED?sanitize(EMBED.cfg):sanitize(load('forja-cfg4',DEF));
@@ -414,15 +414,15 @@ const short=v=>mix(rnd(v));
 const coins=v=>{const p=split(rnd(v)),t=p.length?mix(rnd(v)):'0 '+cfg.coinN[0];return`<span class="cv" title="${esc(t)}"><span class="sr">${esc(t)}</span>${(p.length?p:[[0,0]]).map(([n,c])=>`<span aria-hidden="true">${fmt(n)}${cimg(c)}</span>`).join('')}</span>`};
 const avail=(x,mi)=>!!x&&!(x.no||[]).includes(+mi);
 const firstAvail=mi=>{const i=cfg.items.findIndex(x=>avail(x,mi));return i<0?0:i};
-const FIX={uniq:'uniqs',shield:'shields',skill:'skills',vip:'vip'},isFix=L=>!!FIX[L.k];
+const FIX={uniq:'uniqs',shield:'shields',skill:'skills'},isFix=L=>!!FIX[L.k];
 const TIERS=['Básico (Ferro)','Avançado (Diamante)','Superior (Netherite)'];
 const uBase=u=>u?u.v*cv[u.c]:0,uStepV=()=>cfg.uqStep.v*cv[cfg.uqStep.c];
 /* passo 1: Básico→Avançado = preço − escala; passo 2: Avançado→Superior = preço + escala */
 const tierStep=(u,k)=>Math.max(0,uBase(u)+(k===1?-1:1)*uStepV());
 const tierCost=(u,fr,to)=>{let s=0;for(let k=fr+1;k<=to;k++)s+=tierStep(u,k);return s};
 const tierPrice=(u,t)=>uBase(u)+tierCost(u,0,t);
-const fxLab=u=>u.w?u.w+' — '+u.n:u.n,FXT={uniq:'Item único',shield:'Escudo',skill:'Habilidade',vip:'Aprimoramento VIP'};
-const VIPT=['Arma 3D','Arma 2D','Multitool (paxel)'];
+const fxLab=u=>u.w?u.w+' — '+u.n:u.n,FXT={uniq:'Item único',shield:'Escudo',skill:'Habilidade'};
+const vStep=(t,j)=>{const P=cfg.vipq[t]?.p[j];return P?P.v*cv[P.c]:0},vCost=(t,fr,to)=>{let s=0;for(let j=fr+1;j<=to;j++)s+=vStep(t,j);return s};
 const qP=i=>i<0?-cfg.noQ:(cfg.quals[i]?.p||0);
 const qName=i=>i<0?'Sem qualidade':(cfg.quals[i]?.n||'?');
 const poSteps=(fr,to)=>{let s=0;for(let k=fr+1;k<=to;k++)s+=cfg.quals[k]?.po||0;return s};
@@ -453,6 +453,7 @@ function calc(L){
  if(isFix(L)){const u=cfg[FIX[L.k]][L.i];const b=u?u.v*cv[u.c]*L.n:0;return{b,full:b}}
  if(L.k==='rep'){const m=cfg.mats[L.m];if(!m)return{b:0,full:0};
   const u=L.d*L.n,b=u*m.m*cv[m.c];return{b,full:b,u}}
+ if(L.k==='vipq'){const b=vCost(L.t,L.fr,L.to)*L.n;return{b,full:b}}
  if(L.k==='upu'){const u=cfg.uniqs[L.i];if(!u)return{b:0,full:0};const b=tierCost(u,L.fr,L.to)*L.n;return{b,full:b}}
  if(L.k==='uqq'){const u=cfg.uniqs[L.i];if(!u)return{b:0,full:0};const base=tierPrice(u,L.t||0);
   const dif=base*(qP(L.to)-qP(L.fr))/100,po=poSteps(L.fr,L.to),pv=po*poUnit(),lab=L.fr<0?laborFix([base],false):0;
@@ -517,7 +518,7 @@ const itemOpts=(sel,mi)=>{const gs={};cfg.items.forEach((x,i)=>{if(avail(x,mi))(
  return Object.entries(gs).map(([g,ix])=>`<optgroup label="${esc(g)}">${ix.map(i=>`<option value="${i}"${i==sel?' selected':''}>${esc(cfg.items[i].n)}</option>`).join('')}</optgroup>`).join('')};
 const priceHtml=L=>esc(mix(rnd(calc(L).b)));
 const qDet=(L,c)=>`<span>${esc(qName(L.fr))} → ${esc(qName(L.to))}: <b>+${esc(mix(c.dif))}</b></span><span>Pó de forja: <b>${fmt(c.po)} × ${esc(mix(poUnit()))} = ${esc(mix(c.pv))}</b></span>${c.lab?`<span>Mão de obra mínima: <b>+${esc(mix(c.lab))}</b></span>`:''}`;
-const detHtml=L=>{if(isFix(L)&&L.k!=='uniq')return'';if(L.k==='uqq')return cfg.uniqs[L.i]?qDet(L,calc(L)):'';if(L.k==='upu'){const u=cfg.uniqs[L.i];if(!u)return'';let h='';for(let k=L.fr+1;k<=L.to;k++)h+=`<span>${esc(TIERS[k-1].split(' ')[0])} → ${esc(TIERS[k].split(' ')[0])}: <b>${esc(mix(tierStep(u,k)*L.n))}</b></span>`;return h}
+const detHtml=L=>{if(isFix(L)&&L.k!=='uniq')return'';if(L.k==='vipq'){let h='';for(let j=L.fr+1;j<=L.to;j++)h+=`<span>${esc(qName(j-1))} → ${esc(qName(j))}: <b>${esc(mix(vStep(L.t,j)*L.n))}</b></span>`;return h}if(L.k==='uqq')return cfg.uniqs[L.i]?qDet(L,calc(L)):'';if(L.k==='upu'){const u=cfg.uniqs[L.i];if(!u)return'';let h='';for(let k=L.fr+1;k<=L.to;k++)h+=`<span>${esc(TIERS[k-1].split(' ')[0])} → ${esc(TIERS[k].split(' ')[0])}: <b>${esc(mix(tierStep(u,k)*L.n))}</b></span>`;return h}
  if(L.k==='uniq'){const u=cfg.uniqs[L.i];if(!u||!L.t)return'';return`<span>Básico: <b>${esc(mix(uBase(u)*L.n))}</b></span><span>Aprimoramento até ${esc(TIERS[L.t].split(' ')[0])}: <b>+${esc(mix(tierCost(u,0,L.t)*L.n))}</b></span>`}const c=calc(L),m=cfg.mats[L.m];if(!m)return'';
  if(L.k==='rep')return`<span>${fmt(c.u)} minério(s) de ${esc(m.n)} × ${esc(mix(m.m*cv[m.c]))}</span>`;
  if(L.k==='upq')return`<span>${esc(qName(L.fr))} → ${esc(qName(L.to))}: <b>+${esc(mix(c.dif))}</b></span><span>Pó de forja: <b>${fmt(c.po)} × ${esc(mix(poUnit()))} = ${esc(mix(c.pv))}</b></span>${c.lab?`<span>Mão de obra mínima: <b>+${esc(mix(c.lab))}</b></span>`:''}`;
@@ -527,13 +528,15 @@ const detHtml=L=>{if(isFix(L)&&L.k!=='uniq')return'';if(L.k==='uqq')return cfg.u
  if(c.disc)p.push(`<span>Conjunto: <b>−${esc(mix(c.disc))}</b></span>`);
  return p.length>1?p.join(''):''};
 const F=(l,h)=>`<label class="f"><span>${l}</span>${h}</label>`;
-const LT={uqq:'Qualidade de item único',upu:'Aprimoramento de item único',item:'Item separado',set:'Armadura completa',shield:'Escudo',uniq:'Item único',skill:'Habilidade',vip:'Aprimoramento VIP',upq:'Aprimorar qualidade',rep:'Reparo'};
+const LT={uqq:'Qualidade de item único',upu:'Aprimoramento de item único',item:'Item separado',set:'Armadura completa',shield:'Escudo',uniq:'Item único',skill:'Habilidade',vipq:'Qualidade VIP',upq:'Aprimorar qualidade',rep:'Reparo'};
 function lineHtml(L,i){
  let a,b,c;
  if(L.k==='uniq'){a=F('Item único',`<select data-i="${i}" data-f="i" aria-label="Item único">${opt(cfg.uniqs,L.i,x=>x.n)}</select>`);b=F('Nível',`<select data-i="${i}" data-f="t" aria-label="Nível">${TIERS.map((t,k)=>`<option value="${k}"${k==(L.t||0)?' selected':''}>${esc(t)}</option>`).join('')}</select>`);c='<span></span>'}
  else if(isFix(L)){a=F(FXT[L.k],`<select data-i="${i}" data-f="i" aria-label="${FXT[L.k]}">${opt(cfg[FIX[L.k]],L.i,fxLab)}</select>`);b='<span></span>';c='<span></span>'}
  else if(L.k==='rep'){a=F('Material',`<select data-i="${i}" data-f="m" aria-label="Material">${matOpts(L.m)}</select>`);
   b=F('Durabilidade atual',`<select data-i="${i}" data-f="d" aria-label="Durabilidade">${[1,2,3,4].map(d=>`<option value="${d}"${d==L.d?' selected':''}>${repLab(d)}</option>`).join('')}</select>`);c='<span></span>'}
+ else if(L.k==='vipq'){a=F('Tipo de item VIP',`<select data-i="${i}" data-f="t" aria-label="Tipo de item VIP">${opt(cfg.vipq,L.t,x=>x.n)}</select>`);b='<span></span>';
+  c=`<div class="ft">`+F('Qualidade atual',`<select data-i="${i}" data-f="fr" aria-label="Qualidade atual"><option value="-1"${L.fr<0?' selected':''}>Sem qualidade</option>${cfg.quals.slice(0,-1).map((q,k)=>`<option value="${k}"${k==L.fr?' selected':''}>${esc(q.n)}</option>`).join('')}</select>`)+'<span style="padding-bottom:10px">→</span>'+F('Qualidade nova',`<select data-i="${i}" data-f="to" aria-label="Qualidade nova">${cfg.quals.map((q,k)=>k>L.fr?`<option value="${k}"${k==L.to?' selected':''}>${esc(q.n)}</option>`:'').join('')}</select>`)+`</div>`}
  else if(L.k==='uqq'){a=F('Item único',`<select data-i="${i}" data-f="i" aria-label="Item único">${opt(cfg.uniqs,L.i,x=>x.n)}</select>`);b=F('Nível',`<select data-i="${i}" data-f="t" aria-label="Nível">${TIERS.map((t,k)=>`<option value="${k}"${k==(L.t||0)?' selected':''}>${esc(t)}</option>`).join('')}</select>`);
   c=`<div class="ft">`+F('Qualidade atual',`<select data-i="${i}" data-f="fr" aria-label="Qualidade atual"><option value="-1"${L.fr<0?' selected':''}>Sem qualidade</option>${cfg.quals.slice(0,-1).map((q,k)=>`<option value="${k}"${k==L.fr?' selected':''}>${esc(q.n)}</option>`).join('')}</select>`)+'<span style="padding-bottom:10px">→</span>'+F('Qualidade nova',`<select data-i="${i}" data-f="to" aria-label="Qualidade nova">${cfg.quals.map((q,k)=>k>L.fr?`<option value="${k}"${k==L.to?' selected':''}>${esc(q.n)}</option>`:'').join('')}</select>`)+`</div>`}
  else if(L.k==='upu'){a=F('Item único',`<select data-i="${i}" data-f="i" aria-label="Item único a aprimorar">${opt(cfg.uniqs,L.i,x=>x.n)}</select>`);b='<span></span>';
@@ -545,9 +548,9 @@ function lineHtml(L,i){
   b=F('Material',`<select data-i="${i}" data-f="m" aria-label="Material">${matOpts(L.m)}</select>`);
   c=F('Qualidade',`<select data-i="${i}" data-f="q" aria-label="Qualidade">${opt(cfg.quals,L.q,x=>x.n+(x.p?' +'+x.p+'%':''))}</select>`)}
  const up=canUp(L)?`<label class="upg"><input type="checkbox" data-i="${i}" data-f="up"${L.up?' checked':''}> Upgrade de ${esc(cfg.mats[cfg.mats[L.m].u].n)}</label>`:'';
- return`<div class="line${L.k==='upq'||L.k==='upu'||L.k==='uqq'||L.k==='uniq'||L.k==='rep'?' upl':''}"><div class="lt">${i+1}. ${LT[L.k]}</div><div class="it">${a}</div>${b}${c}<div class="lf">${F('Qtd',`<input type="number" min="1" value="${L.n}" data-i="${i}" data-f="n" aria-label="Quantidade">`)}<div class="pr"><span class="pl">Preço</span><span id="pr${i}">${priceHtml(L)}</span></div><button class="x" data-del="${i}" aria-label="Remover">×</button></div>${up}<div class="det" id="dt${i}">${detHtml(L)}</div></div>`;
+ return`<div class="line${L.k==='upq'||L.k==='upu'||L.k==='uqq'||L.k==='vipq'||L.k==='uniq'||L.k==='rep'?' upl':''}"><div class="lt">${i+1}. ${LT[L.k]}</div><div class="it">${a}</div>${b}${c}<div class="lf">${F('Qtd',`<input type="number" min="1" value="${L.n}" data-i="${i}" data-f="n" aria-label="Quantidade">`)}<div class="pr"><span class="pl">Preço</span><span id="pr${i}">${priceHtml(L)}</span></div><button class="x" data-del="${i}" aria-label="Remover">×</button></div>${up}<div class="det" id="dt${i}">${detHtml(L)}</div></div>`;
 }
-const fixOrderAll=()=>{order=order.filter(L=>L&&(isFix(L)?cfg[FIX[L.k]][L.i]:L.k==='upu'?cfg.uniqs[L.i]&&L.fr>=0&&L.to>L.fr&&L.to<TIERS.length:L.k==='uqq'?cfg.uniqs[L.i]&&cfg.quals[L.to]&&L.to>L.fr:L.k==='upq'?cfg.mats[L.m]&&cfg.quals[L.to]&&L.to>L.fr&&(L.i<0||avail(cfg.items[L.i],L.m)):L.k==='rep'?cfg.mats[L.m]:cfg.mats[L.m]&&cfg.quals[L.q]&&(L.k==='set'||avail(cfg.items[L.i],L.m))))};
+const fixOrderAll=()=>{order=order.filter(L=>L&&(isFix(L)?cfg[FIX[L.k]][L.i]:L.k==='upu'?cfg.uniqs[L.i]&&L.fr>=0&&L.to>L.fr&&L.to<TIERS.length:L.k==='uqq'?cfg.uniqs[L.i]&&cfg.quals[L.to]&&L.to>L.fr:L.k==='vipq'?cfg.vipq[L.t]&&cfg.quals[L.to]&&L.to>L.fr:L.k==='upq'?cfg.mats[L.m]&&cfg.quals[L.to]&&L.to>L.fr&&(L.i<0||avail(cfg.items[L.i],L.m)):L.k==='rep'?cfg.mats[L.m]:cfg.mats[L.m]&&cfg.quals[L.q]&&(L.k==='set'||avail(cfg.items[L.i],L.m))))};
 const renderLines=()=>{$('#lines').innerHTML=order.length?order.map(lineHtml).join(''):'<div class="empty">Seu pedido está vazio. Escolha acima o que quer adicionar.</div>'};
 const prices=()=>order.forEach((L,i)=>{const e=document.getElementById('pr'+i),d=document.getElementById('dt'+i);if(e)e.innerHTML=priceHtml(L);if(d)d.innerHTML=detHtml(L)});
 function result(){
@@ -572,7 +575,7 @@ $('#lines').addEventListener('change',e=>{const t=e.target,i=t.dataset.i,f=t.dat
 $('#lines').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!=null){order.splice(d,1);refresh(1)}});
 $('#addItem').onclick=()=>{const m=Math.min(2,cfg.mats.length-1);order.push({k:'item',i:firstAvail(m),m,q:0,n:1,up:0});refresh(1)};
 $('#addSet').onclick=()=>{order.push({k:'set',m:Math.min(2,cfg.mats.length-1),q:0,n:1,up:0});refresh(1)};
-$('#addVipO').onclick=()=>{if(!cfg.vip.length)return toast('Nenhum aprimoramento VIP cadastrado');order.push({k:'vip',i:0,n:1});refresh(1)};
+$('#addVipO').onclick=()=>{order.push({k:'vipq',t:0,fr:-1,to:0,n:1});refresh(1)};
 $('#addShield').onclick=()=>{if(!cfg.shields.length)return toast('Nenhum escudo cadastrado');order.push({k:'shield',i:0,n:1});refresh(1)};
 $('#addUniq').onclick=()=>{if(!cfg.uniqs.length)return toast('Nenhum item único cadastrado');order.push({k:'uniq',i:0,t:0,n:1});refresh(1)};
 const newUpu=()=>({k:'upu',i:0,fr:0,to:1,n:1});
@@ -585,7 +588,7 @@ $('#clear').onclick=()=>{order=[];xd=0;$('#xDisc').value='';store('forja-xd',0);
 if(xd)$('#xDisc').value=xd;
 $('#xDisc').addEventListener('input',e=>{xd=Math.min(100,Math.max(0,num(e.target.value)));store('forja-xd',xd);result()});
 $('#copyQuote').onclick=()=>{const{tot,sub}=result();
- const ls=order.map(L=>{let nm;if(L.k==='uniq')nm='Item único: '+(cfg.uniqs[L.i]?.n||'?')+' ('+TIERS[L.t||0]+')';else if(isFix(L))nm=FXT[L.k]+': '+fxLab(cfg[FIX[L.k]][L.i]||{n:'?'});else if(L.k==='rep')nm='Reparo de '+cfg.mats[L.m]?.n+' (durabilidade '+repLab(L.d)+', '+fmt(calc(L).u)+' minério)';else if(L.k==='uqq')nm='Qualidade de item único: '+(cfg.uniqs[L.i]?.n||'?')+' '+TIERS[L.t||0]+' ('+qName(L.fr)+' → '+qName(L.to)+', '+fmt(calc(L).po)+' pó)';else if(L.k==='upu')nm='Aprimoramento de item único: '+(cfg.uniqs[L.i]?.n||'?')+' ('+TIERS[L.fr]+' → '+TIERS[L.to]+')';else if(L.k==='upq')nm='Aprimorar '+(L.i<0?'armadura completa':cfg.items[L.i]?.n)+' de '+cfg.mats[L.m]?.n+' ('+qName(L.fr)+' → '+qName(L.to)+', '+fmt(calc(L).po)+' pó)';else nm=(L.k==='set'?'Armadura completa':cfg.items[L.i]?.n)+' de '+cfg.mats[L.m]?.n+(L.up&&canUp(L)?' + upgrade '+cfg.mats[cfg.mats[L.m].u].n:'')+' ('+cfg.quals[L.q]?.n+')';
+ const ls=order.map(L=>{let nm;if(L.k==='uniq')nm='Item único: '+(cfg.uniqs[L.i]?.n||'?')+' ('+TIERS[L.t||0]+')';else if(L.k==='vipq')nm='Qualidade VIP: '+(cfg.vipq[L.t]?.n||'?')+' ('+qName(L.fr)+' → '+qName(L.to)+')';else if(isFix(L))nm=FXT[L.k]+': '+fxLab(cfg[FIX[L.k]][L.i]||{n:'?'});else if(L.k==='rep')nm='Reparo de '+cfg.mats[L.m]?.n+' (durabilidade '+repLab(L.d)+', '+fmt(calc(L).u)+' minério)';else if(L.k==='uqq')nm='Qualidade de item único: '+(cfg.uniqs[L.i]?.n||'?')+' '+TIERS[L.t||0]+' ('+qName(L.fr)+' → '+qName(L.to)+', '+fmt(calc(L).po)+' pó)';else if(L.k==='upu')nm='Aprimoramento de item único: '+(cfg.uniqs[L.i]?.n||'?')+' ('+TIERS[L.fr]+' → '+TIERS[L.to]+')';else if(L.k==='upq')nm='Aprimorar '+(L.i<0?'armadura completa':cfg.items[L.i]?.n)+' de '+cfg.mats[L.m]?.n+' ('+qName(L.fr)+' → '+qName(L.to)+', '+fmt(calc(L).po)+' pó)';else nm=(L.k==='set'?'Armadura completa':cfg.items[L.i]?.n)+' de '+cfg.mats[L.m]?.n+(L.up&&canUp(L)?' + upgrade '+cfg.mats[cfg.mats[L.m].u].n:'')+' ('+cfg.quals[L.q]?.n+')';
   const c=calc(L);return`${L.n}x ${nm}: ${mix(rnd(c.b))}`+(c.b2?` (${cfg.mats[L.m].n} ${mix(c.b1)} + upgrade ${mix(c.b2)})`:'')});
  navigator.clipboard.writeText(ls.join('\n')+(xd>0?`\nDesconto: ${fmt(xd)}% (−${mix(sub-tot)})`:'')+`\nTotal: ${mix(tot)}`).then(()=>toast('Orçamento copiado'),()=>toast('Não foi possível copiar'))};
 
@@ -602,7 +605,7 @@ function renderCfg(){
  $('#quals').innerHTML='<tr><th>Qualidade</th><th>Acréscimo %</th><th>Pó para chegar</th></tr>'+cfg.quals.map((q,i)=>`<tr><td>${inp('quals',i,'n',q.n)}</td><td>${inp('quals',i,'p',q.p,'class="num" type="number"')}</td><td>${inp('quals',i,'po',q.po,'class="num" type="number" min="0"')}</td></tr>`).join('');
  $('#poV').value=cfg.po.v;$('#noQ').value=cfg.noQ;$('#minV').value=cfg.minQ.v;$('#minC').innerHTML=cs(cfg.minQ.c);$('#poC').innerHTML=cs(cfg.po.c);
  $('#skills').innerHTML='<thead><tr><th>Arma única</th><th>Habilidade</th><th>Preço</th><th>Moeda</th><th></th></tr></thead><tbody>'+cfg.skills.map((u,i)=>`<tr><td>${inp('skills',i,'w',u.w,'list="wlist"')}</td><td>${inp('skills',i,'n',u.n)}</td><td>${inp('skills',i,'v',u.v,'class="num" type="number" step="any" min="0"')}</td><td><select data-a="skills" data-i="${i}" data-k="c">${cs(u.c)}</select></td><td>${del('skills',i)}</td></tr>`).join('')+'</tbody>'+`<datalist id="wlist">${[...new Set([...cfg.uniqs.map(u=>u.n),...cfg.skills.map(k=>k.w)].filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>`;
- $('#vips').innerHTML='<thead><tr><th>Tipo</th><th>Aprimoramento</th><th>Preço</th><th>Moeda</th><th></th></tr></thead><tbody>'+cfg.vip.map((u,i)=>`<tr><td data-l="Tipo"><select data-a="vip" data-i="${i}" data-k="w">${[...new Set([...VIPT,u.w])].filter(Boolean).map(t=>`<option${t===u.w?' selected':''}>${esc(t)}</option>`).join('')}</select></td><td data-l="Aprimoramento">${inp('vip',i,'n',u.n)}</td><td data-l="Preço">${inp('vip',i,'v',u.v,'class="num" type="number" step="any" min="0"')}</td><td data-l="Moeda"><select data-a="vip" data-i="${i}" data-k="c">${cs(u.c)}</select></td><td>${del('vip',i)}</td></tr>`).join('')+'</tbody>';
+ $('#vips').innerHTML='<thead><tr><th>Tipo</th>'+cfg.quals.map((q,j)=>`<th>${esc(qName(j-1))} → ${esc(q.n)}</th>`).join('')+'</tr></thead><tbody>'+cfg.vipq.map((x,t)=>`<tr><td>${inp('vipq',t,'n',x.n)}</td>${x.p.map((P,j)=>`<td><div class="ft"><input class="num" type="number" min="0" step="any" data-vq="${t}" data-j="${j}" data-f="v" value="${P.v}" aria-label="Preço"><select data-vq="${t}" data-j="${j}" data-f="c" aria-label="Moeda">${cs(P.c)}</select></div></td>`).join('')}</tr>`).join('')+'</tbody>';
  $('#setDisc').value=cfg.setDisc;$('#round').value=cfg.round;$('#uqV').value=cfg.uqStep.v;$('#uqC').innerHTML=cs(cfg.uqStep.c);
  renderMats();renderItems();
  $('#uniqs').innerHTML='<thead><tr><th>Item</th><th>Preço</th><th>Moeda</th><th></th></tr></thead><tbody>'+cfg.uniqs.map((u,i)=>`<tr><td>${inp('uniqs',i,'n',u.n)}</td><td>${inp('uniqs',i,'v',u.v,'class="num" type="number" step="any" min="0"')}</td><td><select data-a="uniqs" data-i="${i}" data-k="c">${cs(u.c)}</select></td><td>${del('uniqs',i)}</td></tr>`).join('')+'</tbody>';
@@ -621,6 +624,7 @@ const TXT=new Set(['n','g','w']);
 const tab=$('#v-tabela');
 tab.addEventListener('input',e=>{if(!isOwner)return;const t=e.target;
  if(t.dataset.rate!=null)cfg.rates[t.dataset.rate]=Math.max(1,+t.value||1);
+ else if(t.dataset.vq!=null){const P=cfg.vipq[t.dataset.vq].p[t.dataset.j];if(t.dataset.f==='v')P.v=Math.max(0,num(t.value));else P.c=+t.value}
  else if(t.dataset.k==='av'){const o=cfg.items[t.dataset.i],mi=+t.dataset.m;o.no=(o.no||[]).filter(n=>n!==mi);if(!t.checked)o.no.push(mi)}
  else if(t.dataset.a){const o=cfg[t.dataset.a][t.dataset.i],k=t.dataset.k;o[k]=t.type==='checkbox'?(t.checked?1:0):TXT.has(k)?t.value:(+t.value||0)}
  else if(t.id==='minV')cfg.minQ.v=Math.max(0,num(t.value));
@@ -638,13 +642,12 @@ tab.addEventListener('change',e=>{const d=e.target.dataset;if(d.a==='mats'&&(d.k
 tab.addEventListener('click',e=>{const t=e.target;if(!t.dataset.rm||!isOwner)return;const a=t.dataset.rm,i=+t.dataset.i;cfg[a].splice(i,1);
  if(a==='mats'){cfg.mats.forEach(m=>{if(m.u==i)m.u=-1;else if(m.u>i)m.u--});cfg.items.forEach(x=>x.no=(x.no||[]).filter(n=>n!=i).map(n=>n>i?n-1:n))}
  const key=a==='mats'?'m':'i';
- order=order.filter(L=>{const uses=(a==='mats'&&!isFix(L))||(a==='items'&&(L.k==='item'||(L.k==='upq'&&L.i>=0)))||(a==='skills'&&L.k==='skill')||(a==='vip'&&L.k==='vip')||(a==='uniqs'&&(L.k==='uniq'||L.k==='upu'||L.k==='uqq'))||(a==='shields'&&L.k==='shield');if(!uses)return true;if(L[key]===i)return false;if(L[key]>i)L[key]--;return true});
+ order=order.filter(L=>{const uses=(a==='mats'&&!isFix(L))||(a==='items'&&(L.k==='item'||(L.k==='upq'&&L.i>=0)))||(a==='skills'&&L.k==='skill')||(a==='uniqs'&&(L.k==='uniq'||L.k==='upu'||L.k==='uqq'))||(a==='shields'&&L.k==='shield');if(!uses)return true;if(L[key]===i)return false;if(L[key]>i)L[key]--;return true});
  renderCfg();cfgChanged()});
 let dirty=0;
 $('#addMat').onclick=()=>{cfg.mats.push({n:'Novo material',c:1,m:1,f:0,u:-1,g:(cfg.mats[cfg.mats.length-1]||{}).g||'Modpack'});renderMats();renderItems();cfgChanged()};
 $('#addIt').onclick=()=>{$('#itSearch').value='';cfg.items.push({n:'Novo item',q:1,a:0,g:'Outros',no:[]});renderItems();cfgChanged()};
 $('#addSk').onclick=()=>{cfg.skills.push({w:(cfg.uniqs[0]||{}).n||'Arma única',n:'Nova habilidade',v:1,c:2});renderCfg();cfgChanged()};
-$('#addVip').onclick=()=>{const l=cfg.vip[cfg.vip.length-1];cfg.vip.push({w:l?l.w:VIPT[0],n:'Novo aprimoramento',v:1,c:2});renderCfg();cfgChanged()};
 $('#addBuy').onclick=()=>{cfg.buy.push({n:'Novo material',v:1,c:1});renderCfg();cfgChanged()};
 $('#addSh').onclick=()=>{cfg.shields.push({n:'Novo escudo',v:1,c:1});renderCfg();cfgChanged()};
 $('#addUq').onclick=()=>{cfg.uniqs.push({n:'Novo item único',v:1,c:1});renderCfg();cfgChanged()};
@@ -671,11 +674,12 @@ function renderAprim(){
  $('#aprimMenu').innerHTML=Object.entries(mg).map(([g,hs])=>`<h2 class="mcat">${esc(g)}</h2><div class="menu">${hs.join('')}</div>`).join('');
 }
 function renderVip(){
- if(!cfg.vip.length){$('#vipMenu').innerHTML='<div class="empty">Nenhum aprimoramento VIP cadastrado ainda.</div>';return}
- const g={};VIPT.forEach(t=>g[t]=[]);cfg.vip.forEach((k,i)=>(g[k.w||'Outros']??=[]).push([k,i]));
- $('#vipMenu').innerHTML='<div class="menu">'+Object.entries(g).filter(([,ks])=>ks.length).map(([w,ks])=>`<article class="card"><h2>${esc(w)}</h2><table class="mt-tab"><tbody>${ks.map(([k,i])=>`<tr><td>${esc(k.n)}</td><td>${coins(k.v*cv[k.c])}</td><td style="width:1%"><button class="btn ghost" data-vp="${i}">+ Pedido</button></td></tr>`).join('')}</tbody></table></article>`).join('')+'</div>';
+ const st=cfg.quals.map((q,j)=>j);
+ const any=cfg.vipq.some(x=>x.p.some(P=>P.v>0));
+ if(!any){$('#vipMenu').innerHTML='<div class="empty">Os preços de qualidade VIP ainda não foram cadastrados.</div>';return}
+ $('#vipMenu').innerHTML=`<article class="card"><div class="scroll"><table class="mt-tab"><thead><tr><th>Tipo</th>${st.map(j=>`<th>${esc(qName(j-1))}<br><small>→ ${esc(qName(j))}</small></th>`).join('')}</tr></thead><tbody>${cfg.vipq.map((x,t)=>`<tr><td>${esc(x.n)}</td>${st.map(j=>`<td>${coins(vStep(t,j))}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="row"><button class="btn" id="vipGo">+ Qualidade VIP no pedido</button></div></article>`;
 }
-$('#vipMenu').addEventListener('click',e=>{const i=e.target.dataset.vp;if(i==null)return;order.push({k:'vip',i:+i,n:1});refresh(1);toast('Aprimoramento VIP adicionado ao pedido')});
+$('#vipMenu').addEventListener('click',e=>{if(e.target.id!=='vipGo')return;order.push({k:'vipq',t:0,fr:-1,to:0,n:1});show('pedido');try{history.replaceState(null,'','#pedido')}catch(x){}refresh(1)});
 function renderHabil(){
  if(!cfg.skills.length){$('#habilMenu').innerHTML='<div class="empty">Nenhuma habilidade cadastrada ainda.</div>';return}
  const g={};cfg.skills.forEach((k,i)=>(g[k.w||'Outras']??=[]).push([k,i]));
@@ -717,7 +721,7 @@ function renderBuy(){const box=$('#buyTab');if(box.contains(document.activeEleme
 $('#buyTab').addEventListener('input',e=>{const i=e.target.dataset.bq;if(i==null)return;buyQ[i]=Math.max(0,num(e.target.value));buyTotals()});
 $('#buyClr').onclick=()=>{buyQ=[];$('#buyTab').innerHTML='';renderBuy()};
 const SH=['#comissao','#compra'];const staff=SH.includes(location.hash)||!!load('forja-staff',0);if(SH.includes(location.hash))store('forja-staff',1);
-const NAMES={compra:'Preço de compra',comissao:'Comissão',cardapio:'Cardápio',pedido:'Fazer pedido',servicos:'Serviços',aprim:'Aprimorar qualidade',habil:'Habilidades',reparo:'Reparo',tabela:'Tabela de preços',regras:'Regras',vip:'Aprimorar VIP'};
+const NAMES={compra:'Preço de compra',comissao:'Comissão',cardapio:'Cardápio',pedido:'Fazer pedido',servicos:'Serviços',aprim:'Aprimorar qualidade',habil:'Habilidades',reparo:'Reparo',tabela:'Tabela de preços',regras:'Regras',vip:'Qualidade VIP'};
 const SUBS=['aprim','habil','reparo'];let sub='aprim';
 let views=['cardapio','pedido','servicos','compra','regras'].concat(staff?['comissao']:[]).concat(['vip']),cur='cardapio';
 function buildNav(){$('#nav').innerHTML=views.map(v=>`<button role="tab" data-t="${v}" aria-selected="${v===cur}">${NAMES[v]}</button>`).join('')}
