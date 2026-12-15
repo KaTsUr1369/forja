@@ -153,6 +153,9 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .empty{padding:36px 0;text-align:center;color:var(--mut)}
 .notes{white-space:pre-wrap}
 .share{background:light-dark(#f7ead3,#3a2f1d);border:1px solid light-dark(#e6c58e,#6b5226);border-radius:14px;padding:14px 18px;margin-bottom:20px}
+.foot{padding:8px max(5vw,16px) 28px;text-align:center}
+.linkbtn{background:none;border:0;color:var(--mut);font-size:14px;font-weight:600;cursor:pointer;padding:10px 14px;min-height:44px;border-radius:999px;text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:var(--ink);background:var(--soft)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--band);color:#fff;padding:10px 20px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -176,8 +179,8 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 <main class="band"><div class="wrap">
 <section id="v-cardapio">
  <div class="card" id="ownerLogin" hidden style="margin-bottom:20px;max-width:640px"><h2>Modo dono</h2>
-  <p class="hint">Cole a sua chave de acesso do GitHub (token com permissão de escrita só no repositório deste site). Ela fica salva só neste navegador.</p>
-  <input type="password" id="ghTok" placeholder="github_pat_…" autocomplete="off" aria-label="Chave de acesso do GitHub">
+  <p class="hint">Digite a senha do dono deste site. Ela fica salva só neste navegador.</p>
+  <input type="password" id="ghTok" placeholder="Senha do dono" autocomplete="current-password" aria-label="Senha do dono">
   <div class="row"><button class="btn" id="ghIn">Entrar</button><span class="hint" id="ghMsg"></span></div>
  </div>
  <div class="share" id="shareBox" hidden><b>Este é o link para os clientes.</b> Compartilhe esta página (botão Compartilhar do Claude). Quem abrir vê só o cardápio, a calculadora e as regras; o que você mudar na Tabela de preços aparece para eles na hora.</div>
@@ -353,6 +356,7 @@ th{font-size:14px;color:var(--mut);font-weight:600}
  </div>
 </section>
 </div></main>
+<footer class="foot"><div class="wrap"><button class="linkbtn" id="donoLink" hidden>Entrar no modo dono</button></div></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -751,28 +755,31 @@ $('#dlHtml').onclick=async()=>{try{const dl=await window.claude?.use('downloads'
 $('#cpHtml').onclick=async()=>{try{const html=await buildHtml();await navigator.clipboard.writeText(html);toast('HTML copiado — cole num arquivo .html')}catch(e){toast('Não foi possível copiar')}};
 
 /* ---------- Modo dono no site (GitHub Pages) ---------- */
-const GH={tok:'',owner:EMBED&&EMBED.gh?EMBED.gh.owner:location.hostname.split('.')[0],repo:EMBED&&EMBED.gh?EMBED.gh.repo:(location.pathname.split('/').filter(Boolean)[0]||''),path:EMBED&&EMBED.gh?EMBED.gh.path:(EMBED&&EMBED.remote)};
-async function ghReq(method,body){
- const r=await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`+(method==='GET'?'?t='+Date.now():''),{method,cache:'no-store',
-  headers:{Authorization:'Bearer '+GH.tok,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined});
- if(!r.ok)throw r.status;return r.json()}
-const ghErr=e=>e===401?'Chave inválida ou expirada.':(e===403||e===404)?'A chave não tem permissão de escrita neste repositório.':'Não foi possível falar com o GitHub. Tente de novo.';
-function enterOwner(){isOwner=true;views=['cardapio','pedido','servicos','compra','comissao','tabela','regras','vip'];
+/* senha conferida e publicação feitas pela função /api/dono na Vercel; a chave do GitHub nunca vem ao navegador */
+let senha='';
+async function dono(acao,extra){
+ const r=await fetch('/api/dono',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao,senha,...extra})});
+ let d={};try{d=await r.json()}catch(e){}
+ if(!r.ok)throw{status:r.status,erro:d.erro,gh:d.status};return d}
+const donoErr=e=>e.status===401?'Senha errada.':e.status===503?'O site ainda não está configurado: falta a senha ou a chave nas configurações da Vercel.':e.erro==='github'?(e.gh===401?'A chave do GitHub guardada na Vercel expirou ou é inválida.':(e.gh===403||e.gh===404)?'A chave do GitHub guardada na Vercel não tem permissão de escrita neste repositório.':'O GitHub não respondeu. Tente de novo.'):'Não foi possível falar com o site. Tente de novo.';
+function enterOwner(){isOwner=true;$('#donoLink').hidden=true;views=['cardapio','pedido','servicos','compra','comissao','tabela','regras','vip'];
  ['#pubBox'].forEach(x=>$(x).hidden=false);$('#ownerLogin').hidden=true;$('#htmlCard').hidden=true;$('#notes').hidden=false;$('#notesView').hidden=true;
  const dr=load('forja-draft',null);if(dr){cfg=sanitize(dr);pending=1;renderAllViews();setPub('Rascunho não publicado recuperado.','warn')}
  show('tabela')}
 if(EMBED&&EMBED.remote&&(EMBED.gh||!/^https?:/.test(EMBED.remote))){
- GH.tok=load('forja-gh','');
- if(GH.tok)setTimeout(enterOwner,0);
+ store('forja-gh','');
+ senha=load('forja-senha','');
+ if(senha)setTimeout(enterOwner,0);
  else if(location.hash==='#dono'||EMBED.dono){$('#ownerLogin').hidden=false;$('#ghTok').focus()}
- $('#ghIn').onclick=async()=>{const t=$('#ghTok').value.trim();if(!t)return;$('#ghMsg').textContent='Verificando…';GH.tok=t;
-  try{await ghReq('GET');store('forja-gh',t);$('#ghTok').value='';$('#ghMsg').textContent='';enterOwner()}catch(e){GH.tok='';$('#ghMsg').textContent=ghErr(e)}};
- $('#ghOut').onclick=()=>{store('forja-gh','');GH.tok='';isOwner=false;location.hash='';location.reload()};
+ const entrar=async()=>{const t=$('#ghTok').value;if(!t)return;$('#ghMsg').textContent='Verificando…';$('#ghIn').disabled=true;senha=t;
+  try{await dono('entrar');store('forja-senha',t);$('#ghTok').value='';$('#ghMsg').textContent='';enterOwner()}catch(e){senha='';$('#ghMsg').textContent=donoErr(e)}$('#ghIn').disabled=false};
+ $('#ghIn').onclick=entrar;$('#ghTok').addEventListener('keydown',e=>{if(e.key==='Enter')entrar()});
+ $('#ghOut').onclick=()=>{store('forja-senha','');senha='';isOwner=false;location.hash='dono';location.reload()};
+ if(!isOwner)$('#donoLink').hidden=false;
+ $('#donoLink').onclick=()=>{show('cardapio');$('#ownerLogin').hidden=false;window.scrollTo({top:0,behavior:'smooth'});$('#ghTok').focus({preventScroll:true})};
  $('#pubBtn').onclick=async()=>{const b=$('#pubBtn');b.disabled=true;setPub('Publicando…');
-  try{const cur=await ghReq('GET');const bytes=new TextEncoder().encode(JSON.stringify(cfg,null,1));let bin='';bytes.forEach(x=>bin+=String.fromCharCode(x));
-   await ghReq('PUT',{message:'Atualiza preços pelo modo dono',content:btoa(bin),sha:cur.sha});
-   pending=0;store('forja-draft',null);setPub('Publicado! Os clientes veem em 1 a 10 minutos.','on')}
-  catch(e){setPub(ghErr(e),'warn')}b.disabled=false};
+  try{await dono('publicar',{cfg});pending=0;store('forja-draft',null);setPub('Publicado! Os clientes veem em 1 a 10 minutos.','on')}
+  catch(e){setPub(donoErr(e),'warn');if(e.status===401)store('forja-senha','')}b.disabled=false};
  window.addEventListener('beforeunload',e=>{if(isOwner&&pending){e.preventDefault();e.returnValue=''}});
 }
 
