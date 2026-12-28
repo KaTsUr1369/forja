@@ -49,6 +49,8 @@ textarea{min-height:140px;resize:vertical}
 .btn:hover{background:#f0b04e}.btn:active{transform:translateY(1px)}
 .ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}.ghost:hover{background:var(--soft);border-color:var(--mut)}
 .mt-tab .btn{white-space:nowrap}
+.mrec{display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:2px;line-height:1.35}
+#mits input[data-k=g]{min-width:120px}#mits input[data-k=r]{min-width:200px}#mits input[data-k=o]{min-width:220px}#mits input[data-k=n]{min-width:200px}#mings input[data-k=n]{min-width:240px}#mings input.num,#mits input.num{width:80px}
 #vips input[data-k=n]{min-width:170px}#vips .ft{min-width:190px}#vips input.num{width:80px;flex:none}#vips th{white-space:nowrap}
 .x{background:transparent;border:0;color:var(--mut);cursor:pointer;min-width:44px;min-height:44px;font-size:22px;border-radius:50%}
 .x:hover{color:#c0392b;background:var(--soft)}
@@ -194,7 +196,7 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 <section id="v-pedido" class="grid" hidden>
  <div class="card">
   <h2 class="step">1. O que você quer adicionar?</h2>
-  <div class="pick addrow"><button id="addItem">+ Item separado</button><button id="addSet">+ Armadura completa</button><button id="addShield">+ Escudo</button></div>
+  <div class="pick addrow"><button id="addItem">+ Item separado</button><button id="addSet">+ Armadura completa</button><button id="addShield">+ Escudo</button><button id="addMith">+ Mithril (Iron's)</button></div>
   <div class="pick addrow"><button id="addUniq">+ Item único</button><button id="addUpu">+ Aprimoramento de item único</button><button id="addUqq">+ Qualidade de item único</button></div>
   <div class="pick addrow"><button id="addUpq">+ Aprimorar qualidade</button><button id="addRep">+ Reparo</button><button id="addVipO">+ Qualidade VIP</button></div>
   <div class="pick addrow"><button id="clear" class="clr">Limpar</button></div>
@@ -261,6 +263,14 @@ th{font-size:14px;color:var(--mut);font-weight:600}
    <div class="scroll tall" style="margin-top:10px"><table id="items" class="stack"></table></div>
    <div class="row"><button class="btn ghost" id="addIt">+ Item</button></div>
   </div>
+ </div>
+ <div class="card mt">
+   <h2>Mithril (Iron's Spells)</h2>
+   <p class="hint">Os itens de mithril são calculados pela receita. Mude o preço de um ingrediente e todos os itens que usam ele mudam juntos. Na receita, use os códigos, por exemplo <b>3 mi + 2 arc</b>. Um item com código (como <b>wp</b> ou <b>tr</b>) também pode entrar na receita de outro.</p>
+   <div class="scroll"><table id="mings" class="stack"></table></div>
+   <div class="row"><button class="btn ghost" id="addMing">+ Ingrediente</button></div>
+   <div class="scroll mt"><table id="mits" class="stack"></table></div>
+   <div class="row"><button class="btn ghost" id="addMit">+ Item de mithril</button></div>
  </div>
  <div class="card mt"><h2>Qualidade VIP</h2>
   <p class="hint">Preço fixo para subir cada nível de qualidade dos itens VIP. Arma 3D (mais dano, mais cara), Arma 2D (menos dano, mais barata) e Multitool (paxel). Aparece na aba Qualidade VIP.</p>
@@ -363,9 +373,15 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 {
 const EMBED={"cfg":{"rates":[10,10,10,10],"coinN":["Bronze","Prata","Ouro","Diamante","Netherite"],"mats":[{"n":"Couro","c":0,"m":1,"f":0,"u":-1,"g":"Vanilla"},{"n":"Ouro","c":0,"m":2,"f":0,"u":-1,"g":"Vanilla"},{"n":"Ferro","c":1,"m":2,"f":0,"u":-1,"g":"Vanilla"},{"n":"Diamante","c":1,"m":5,"f":0,"u":4,"g":"Vanilla"},{"n":"Netherite","c":3,"m":1.05,"f":1,"u":-1,"g":"Vanilla"},{"n":"Steel","c":1,"m":3,"f":0,"u":-1,"g":"Noveris"}],"quals":[{"n":"Bem forjado","p":0},{"n":"Refinado","p":25},{"n":"Perfeito","p":50},{"n":"Obra-prima","p":100}],"setDisc":25,"round":"up","items":[{"n":"Capacete","q":5,"a":1,"g":"Armadura","no":[5]},{"n":"Peitoral","q":8,"a":1,"g":"Armadura","no":[5]},{"n":"Calça","q":7,"a":1,"g":"Armadura","no":[5]},{"n":"Bota","q":4,"a":1,"g":"Armadura","no":[5]},{"n":"Espada","q":2,"a":0,"g":"Arma","no":[0]},{"n":"Machado","q":3,"a":0,"g":"Ferramenta","no":[0,5]},{"n":"Picareta","q":3,"a":0,"g":"Ferramenta","no":[0,5]},{"n":"Pá","q":1,"a":0,"g":"Ferramenta","no":[0,5]},{"n":"Enxada","q":2,"a":0,"g":"Ferramenta","no":[0,5]},{"n":"Sai","q":3,"a":0,"g":"Arma","no":[0,1,2,3,4]},{"n":"Adaga","q":2,"a":0,"g":"Arma","no":[4,2,3,0,1]},{"n":"Glaive","q":3,"a":0,"g":"Arma","no":[4,3,2,1,0]},{"n":"Manoplas","q":4,"a":0,"g":"Arma","no":[3,2,1,0,4]},{"n":"Mace","q":4,"a":0,"g":"Arma","no":[0,1,2,3,4]},{"n":"Espada","q":3,"a":0,"g":"Arma","no":[0,2,1,3,4]}],"uniqs":[{"n":"Padrão","v":8,"c":2},{"n":"Arco","v":6,"c":2},{"n":"Staff's","v":1,"c":3},{"n":"Escudo","v":6,"c":2},{"n":"Bestas","v":7,"c":2}],"shields":[{"n":"Escudo Padrão","v":1.5,"c":1}],"notes":""},"at":null,"remote":"precos.json","gh":{"owner":"KaTsUr1369","repo":"forja","path":"precos.json"}};
 const VIPT=['Arma 3D','Arma 2D','Multitool (paxel)'];
+const MING=[['mi','Mithril Ingot (lingote de mithril)',1,2],['sc','Mithril Scrap (sucata de mithril)',2.5,1],['arc','Arcane Ingot (lingote arcano)',3,1],['dia','Diamante',5,1],['cin','Cinder Essence (essência de cinzas)',2,1],['gelo','Ice Venom Vial (frasco de veneno de gelo)',4,1],['raio','Bottle o\' Lightning (garrafa de relâmpago)',5,1],['ame','Fragmento de ametista',5,0],['cor','Corrente',2.5,1],['our','Lingote de ouro',2,0]].map(([k,n,v,c])=>({k,n,v,c}));
+const MITEMS=[['Componentes','wp','Weapon Parts (peças de arma)','3 mi + 2 arc',''],['Componentes','tr','Mithril Weave (trama de mithril)','5 mi + 4 cor',''],
+ ['Armas','','Spellbreaker','1 wp + 2 mi + 2 dia',''],['Armas','','Boreal Blade','1 wp + 1 mi + 2 gelo',''],['Armas','','Twilight Gale','1 wp + 1 mi + 2 ame + 1 raio',''],
+ ['Magia','','Empty Upgrade Orb (orbe de aprimoramento)','1 mi + 4 arc + 4 cin',''],
+ ['Acessórios','','Amulet of Concentration','1 mi + 1 sc',''],['Acessórios','','Anel de mithril (cada)','1 sc','Mais o item do anel (Permafrost Shard, Nature Rune, Spyglass etc.), que o cliente traz.'],
+ ['Armaduras','','Lightbringer Chestplate','3 tr + 3 our','O cliente traz a Priest Robe e o Divine Soulshard.'],['Armaduras','','Infernal Sorcerer Chestplate','2 tr','O cliente traz a Pyromancer Robe, o Divine Soulshard e 2 Pyrium Ingots.'],['Armaduras','','Boots of Speed','1 tr','O cliente traz as Archevoker Boots, o Divine Soulshard e 2 penas.']].map(([g,k,n,r,o])=>({g,k,n,r,o}));
 const DEF={rates:[10,10,10,10],coinN:['Bronze','Prata','Ouro','Diamante','Netherite'],
  mats:[{n:'Couro',c:0,m:1,f:0,u:-1,g:'Vanilla'},{n:'Ouro',c:0,m:2,f:0,u:-1,g:'Vanilla'},{n:'Ferro',c:1,m:2,f:0,u:-1,g:'Vanilla'},{n:'Diamante',c:1,m:5,f:0,u:4,g:'Vanilla'},{n:'Netherite',c:3,m:1.05,f:1,u:-1,g:'Vanilla'}],
- quals:[{n:'Bem forjado',p:0,po:1},{n:'Refinado',p:25,po:2},{n:'Perfeito',p:50,po:4},{n:'Obra-prima',p:100,po:8}],po:{v:8,c:0},noQ:25,minQ:{v:1,c:1},skills:[],
+ quals:[{n:'Bem forjado',p:0,po:1},{n:'Refinado',p:25,po:2},{n:'Perfeito',p:50,po:4},{n:'Obra-prima',p:100,po:8}],po:{v:8,c:0},noQ:25,minQ:{v:1,c:1},skills:[],ming:MING,mitems:MITEMS,
  setDisc:25,round:'up',com:10,uqStep:{v:2,c:2},
  items:[{n:'Capacete',q:5,a:1,g:'Armadura',no:[]},{n:'Peitoral',q:8,a:1,g:'Armadura',no:[]},{n:'Calça',q:7,a:1,g:'Armadura',no:[]},{n:'Bota',q:4,a:1,g:'Armadura',no:[]},
   {n:'Espada',q:2,a:0,g:'Arma',no:[0]},{n:'Machado',q:3,a:0,g:'Ferramenta',no:[0]},{n:'Picareta',q:3,a:0,g:'Ferramenta',no:[0]},{n:'Pá',q:1,a:0,g:'Ferramenta',no:[0]},{n:'Enxada',q:2,a:0,g:'Ferramenta',no:[0]}],
@@ -392,6 +408,8 @@ function sanitize(c){
  if(Array.isArray(c.items))o.items=c.items.map(x=>({n:String(x.n??''),q:Math.max(0,num(x.q)),a:x.a?1:0,g:String(x.g??''),no:Array.isArray(x.no)?[...new Set(x.no.map(v=>Math.trunc(num(v,-1))))].filter(v=>v>=0&&v<o.mats.length):[]}));
  const fx=a=>a.map(u=>({n:String(u.n??''),v:Math.max(0,num(u.v)),c:ix(u.c,nc)}));
  if(Array.isArray(c.uniqs))o.uniqs=fx(c.uniqs);
+ if(Array.isArray(c.ming))o.ming=c.ming.map(u=>({k:String(u.k??'').trim().toLowerCase(),n:String(u.n??''),v:Math.max(0,num(u.v)),c:ix(u.c,nc)}));else o.ming=MING.map(u=>({...u}));
+ if(Array.isArray(c.mitems))o.mitems=c.mitems.map(u=>({g:String(u.g??''),k:String(u.k??'').trim().toLowerCase(),n:String(u.n??''),r:String(u.r??''),o:String(u.o??''),c:0}));else o.mitems=MITEMS.map(u=>({...u,c:0}));
  if(Array.isArray(c.shields))o.shields=fx(c.shields);else o.items=o.items.filter(x=>x.n.trim().toLowerCase()!=='escudo');
  o.setDisc=Math.min(100,Math.max(0,num(c.setDisc,25)));
  o.com=Math.min(100,Math.max(0,num(c.com,10)));
@@ -406,7 +424,13 @@ function sanitize(c){
 }
 let cfg=EMBED?sanitize(EMBED.cfg):sanitize(load('forja-cfg4',DEF));
 let order=load('forja-order7',[]);
-let cv=[];const calcCv=()=>{cv=[1];cfg.rates.forEach((r,i)=>cv.push(cv[i]*r))};
+let cv=[];const calcCv=()=>{cv=[1];cfg.rates.forEach((r,i)=>cv.push(cv[i]*r));mithCalc()};
+const mParse=r=>String(r||'').split('+').map(t=>t.trim()).filter(Boolean).map(t=>{const m=t.match(/^(\d+(?:[.,]\d+)?)\s*[x×]?\s*(.+)$/i);return m?[num(m[1].replace(',','.')),m[2].trim().toLowerCase()]:[1,t.toLowerCase()]});
+function mithCalc(){const ing={};cfg.ming.forEach(u=>{const k=String(u.k||'').trim().toLowerCase();if(k)ing[k]=u.v*cv[u.c]});const by={};cfg.mitems.forEach(u=>{const k=String(u.k||'').trim().toLowerCase();if(k)by[k]=u});
+ const val=(u,d)=>{if(d>6)return 0;let s=0,bad=[];mParse(u.r).forEach(([q,k])=>{if(k in ing)s+=q*ing[k];else if(by[k]&&by[k]!==u)s+=q*val(by[k],d+1);else bad.push(k)});u.bad=bad;return s};
+ cfg.mitems.forEach(u=>{u.v=val(u,0);u.c=0})}
+const mName=k=>{const L=x=>String(x.k||'').trim().toLowerCase()===k;const i=cfg.ming.find(L);if(i)return i.n;const t=cfg.mitems.find(L);return t?t.n:k};
+const mRecipe=u=>mParse(u.r).map(([q,k])=>fmt(q)+' '+mName(k)).join(' + ');
 const fmt=n=>(+(+n).toFixed(2)).toLocaleString('pt-BR');
 const rnd=v=>{const r=cfg.round;return r==='up'?Math.ceil(v-1e-9):r==='down'?Math.floor(v+1e-9):r==='near'?Math.round(v):v};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
@@ -418,14 +442,14 @@ const short=v=>mix(rnd(v));
 const coins=v=>{const p=split(rnd(v)),t=p.length?mix(rnd(v)):'0 '+cfg.coinN[0];return`<span class="cv" title="${esc(t)}"><span class="sr">${esc(t)}</span>${(p.length?p:[[0,0]]).map(([n,c])=>`<span aria-hidden="true">${fmt(n)}${cimg(c)}</span>`).join('')}</span>`};
 const avail=(x,mi)=>!!x&&!(x.no||[]).includes(+mi);
 const firstAvail=mi=>{const i=cfg.items.findIndex(x=>avail(x,mi));return i<0?0:i};
-const FIX={uniq:'uniqs',shield:'shields',skill:'skills'},isFix=L=>!!FIX[L.k];
+const FIX={uniq:'uniqs',shield:'shields',skill:'skills',mith:'mitems'},isFix=L=>!!FIX[L.k];
 const TIERS=['Básico (Ferro)','Avançado (Diamante)','Superior (Netherite)'];
 const uBase=u=>u?u.v*cv[u.c]:0,uStepV=()=>cfg.uqStep.v*cv[cfg.uqStep.c];
 /* passo 1: Básico→Avançado = preço − escala; passo 2: Avançado→Superior = preço + escala */
 const tierStep=(u,k)=>Math.max(0,uBase(u)+(k===1?-1:1)*uStepV());
 const tierCost=(u,fr,to)=>{let s=0;for(let k=fr+1;k<=to;k++)s+=tierStep(u,k);return s};
 const tierPrice=(u,t)=>uBase(u)+tierCost(u,0,t);
-const fxLab=u=>u.w?u.w+' — '+u.n:u.n,FXT={uniq:'Item único',shield:'Escudo',skill:'Habilidade'};
+const fxLab=u=>u.w?u.w+' — '+u.n:u.n,FXT={uniq:'Item único',shield:'Escudo',skill:'Habilidade',mith:'Mithril (Iron\'s)'};
 const vStep=(t,j)=>{const P=cfg.vipq[t]?.p[j];return P?P.v*cv[P.c]:0},vCost=(t,fr,to)=>{let s=0;for(let j=fr+1;j<=to;j++)s+=vStep(t,j);return s};
 const qP=i=>i<0?-cfg.noQ:(cfg.quals[i]?.p||0);
 const qName=i=>i<0?'Sem qualidade':(cfg.quals[i]?.n||'?');
@@ -478,12 +502,12 @@ function calc(L){
 
 /* ---------- Cardápio ---------- */
 let selM=load('forja-selm',2);
-const fixSel=()=>{if(typeof selM==='number'&&!cfg.mats[selM])selM=0;if(selM==='sh'&&!cfg.shields.length||selM==='uq'&&!cfg.uniqs.length)selM=0};
+const fixSel=()=>{if(typeof selM==='number'&&!cfg.mats[selM])selM=0;if(selM==='sh'&&!cfg.shields.length||selM==='uq'&&!cfg.uniqs.length||selM==='mi'&&!cfg.mitems.length)selM=0};
 const pickHtml=(fixed,sel)=>{const gs={};cfg.mats.forEach((m,i)=>(gs[m.g||'Outros']??=[]).push(i));const multi=Object.keys(gs).length>1||fixed;
  const b=(k,t)=>`<button data-pk="${k}" aria-pressed="${k===sel}">${esc(t)}</button>`;
  const G=h=>h?`<span class="pgr">${h}</span>`:'';
  return Object.entries(gs).map(([g,ix])=>G((multi?`<span class="pg">${esc(g)}</span>`:'')+ix.map(i=>b(i,cfg.mats[i].n)).join(''))).join('')+
-  G(fixed===2?(cfg.uniqs.length?'<span class="pg">Preço fixo</span>'+b('uq','Itens únicos'):''):fixed&&(cfg.shields.length||cfg.uniqs.length)?'<span class="pg">Preço fixo</span>'+(cfg.shields.length?b('sh','Escudos'):'')+(cfg.uniqs.length?b('uq','Itens únicos'):''):'')};
+  G(fixed===2?(cfg.uniqs.length?'<span class="pg">Preço fixo</span>'+b('uq','Itens únicos'):''):fixed&&(cfg.shields.length||cfg.uniqs.length)?'<span class="pg">Preço fixo</span>'+(cfg.shields.length?b('sh','Escudos'):'')+(cfg.uniqs.length?b('uq','Itens únicos'):''):'')+(fixed===1&&cfg.mitems.length?G('<span class="pg">Iron\'s Spells</span>'+b('mi','Mithril')):'')};
 const pickClick=e=>{const k=e.target.dataset.pk;if(k==null)return;selM=/^\d+$/.test(k)?+k:k;store('forja-selm',selM);$('#mSearch').value='';renderMenu();renderAprim()};
 function renderMenu(){
  const q=$('#mSearch').value.trim().toLowerCase();
@@ -510,7 +534,9 @@ function renderMenu(){
  const fxCard=(t,arr)=>{const l=arr.filter(u=>!q||u.n.toLowerCase().includes(q));return l.length?`<h2 class="mcat">${t}</h2><div class="menu"><article class="card"><table class="mt-tab"><tbody>${l.map(u=>`<tr><td>${esc(u.n)}</td><td>${coins(u.v*cv[u.c])}</td></tr>`).join('')}</tbody></table></article></div>`:''};
  const uq=cfg.uniqs.filter(u=>!q||u.n.toLowerCase().includes(q));
  const uqCard=()=>{const l=cfg.uniqs.filter(u=>!q||u.n.toLowerCase().includes(q));return l.length?`<h2 class="mcat">Itens únicos</h2><div class="menu"><article class="card"><p class="unit" style="margin-top:0">Preço do item já no nível escolhido.</p><div class="scroll"><table class="mt-tab"><thead><tr><th>Item</th>${TIERS.map(t=>`<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>${l.map(u=>`<tr><td>${esc(u.n)}</td>${TIERS.map((_,t)=>`<td>${coins(tierPrice(u,t))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></article></div>`:''};
- const ucard=(q||selM==='sh'?fxCard('Escudos',cfg.shields):'')+(q||selM==='uq'?uqCard():'');
+ const miCard=()=>{const l=cfg.mitems.filter(u=>!q||(u.n+' '+u.g).toLowerCase().includes(q));if(!l.length)return'';const g={};l.forEach(u=>(g[u.g||'Outros']??=[]).push(u));
+  return`<h2 class="mcat">Mithril (Iron's Spells)</h2><p class="hint">Mithril vale mais que diamante: precisa de picareta de netherite, só aparece no fundo do mundo e cada lingote leva 4 sucatas. O preço já inclui o mithril e os ingredientes da receita.</p><div class="menu">${Object.entries(g).map(([gn,us])=>`<article class="card"><h2>${esc(gn)}</h2><table class="mt-tab"><tbody>${us.map(u=>`<tr><td>${esc(u.n)}<small class="mrec">${esc(mRecipe(u))}${u.o?'<br>'+esc(u.o):''}</small></td><td>${coins(u.v)}</td></tr>`).join('')}</tbody></table></article>`).join('')}</div>`};
+ const ucard=(q||selM==='sh'?fxCard('Escudos',cfg.shields):'')+(q||selM==='uq'?uqCard():'')+(q||selM==='mi'?miCard():'');
  $('#menu').innerHTML=(cards+ucard)||'<div class="empty">Nada encontrado.</div>';
 }
 
@@ -532,7 +558,7 @@ const detHtml=L=>{if(isFix(L)&&L.k!=='uniq')return'';if(L.k==='vipq'){let h='';f
  if(c.disc)p.push(`<span>Conjunto: <b>−${esc(mix(c.disc))}</b></span>`);
  return p.length>1?p.join(''):''};
 const F=(l,h)=>`<label class="f"><span>${l}</span>${h}</label>`;
-const LT={uqq:'Qualidade de item único',upu:'Aprimoramento de item único',item:'Item separado',set:'Armadura completa',shield:'Escudo',uniq:'Item único',skill:'Habilidade',vipq:'Qualidade VIP',upq:'Aprimorar qualidade',rep:'Reparo'};
+const LT={uqq:'Qualidade de item único',upu:'Aprimoramento de item único',item:'Item separado',set:'Armadura completa',shield:'Escudo',uniq:'Item único',skill:'Habilidade',mith:'Mithril (Iron\'s Spells)',vipq:'Qualidade VIP',upq:'Aprimorar qualidade',rep:'Reparo'};
 function lineHtml(L,i){
  let a,b,c;
  if(L.k==='uniq'){a=F('Item único',`<select data-i="${i}" data-f="i" aria-label="Item único">${opt(cfg.uniqs,L.i,x=>x.n)}</select>`);b=F('Nível',`<select data-i="${i}" data-f="t" aria-label="Nível">${TIERS.map((t,k)=>`<option value="${k}"${k==(L.t||0)?' selected':''}>${esc(t)}</option>`).join('')}</select>`);c='<span></span>'}
@@ -580,6 +606,7 @@ $('#lines').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!=null
 $('#addItem').onclick=()=>{const m=Math.min(2,cfg.mats.length-1);order.push({k:'item',i:firstAvail(m),m,q:0,n:1,up:0});refresh(1)};
 $('#addSet').onclick=()=>{order.push({k:'set',m:Math.min(2,cfg.mats.length-1),q:0,n:1,up:0});refresh(1)};
 $('#addVipO').onclick=()=>{order.push({k:'vipq',t:0,fr:-1,to:0,n:1});refresh(1)};
+$('#addMith').onclick=()=>{if(!cfg.mitems.length)return toast('Nenhum item de mithril cadastrado');order.push({k:'mith',i:Math.max(0,cfg.mitems.findIndex(u=>u.g!=='Componentes')),n:1});refresh(1)};
 $('#addShield').onclick=()=>{if(!cfg.shields.length)return toast('Nenhum escudo cadastrado');order.push({k:'shield',i:0,n:1});refresh(1)};
 $('#addUniq').onclick=()=>{if(!cfg.uniqs.length)return toast('Nenhum item único cadastrado');order.push({k:'uniq',i:0,t:0,n:1});refresh(1)};
 const newUpu=()=>({k:'upu',i:0,fr:0,to:1,n:1});
@@ -604,6 +631,7 @@ function renderMats(){$('#mats').innerHTML='<thead><tr><th>Material</th><th>Cate
 function renderItems(){const q=$('#itSearch').value.trim().toLowerCase();
  $('#items').innerHTML='<thead><tr><th>Item</th><th>Categoria</th><th>Q</th><th>Conjunto</th>'+cfg.mats.map(m=>`<th>${esc(m.n)}</th>`).join('')+'<th></th></tr></thead><tbody>'+cfg.items.map((x,i)=>(q&&!(x.n+' '+x.g).toLowerCase().includes(q))?'':`<tr><td>${inp('items',i,'n',x.n)}</td><td>${inp('items',i,'g',x.g||'','list="cats"')}</td><td>${inp('items',i,'q',x.q,'class="num" type="number" min="0"')}</td><td><input type="checkbox" data-a="items" data-i="${i}" data-k="a"${x.a?' checked':''} aria-label="Faz parte da armadura completa"></td>${cfg.mats.map((m,mi)=>`<td><input type="checkbox" data-a="items" data-i="${i}" data-k="av" data-m="${mi}"${avail(x,mi)?' checked':''} aria-label="Existe em ${esc(m.n)}"></td>`).join('')}<td>${del('items',i)}</td></tr>`).join('')+'</tbody>'+
  `<datalist id="cats">${[...new Set(cfg.items.map(x=>x.g).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>`}
+function mithTable(){calcCv();$('#mits').innerHTML='<thead><tr><th>Grupo</th><th>Item</th><th>Código</th><th>Receita</th><th>Observação</th><th>Preço</th><th></th></tr></thead><tbody>'+cfg.mitems.map((u,i)=>`<tr><td data-l="Grupo">${inp('mitems',i,'g',u.g)}</td><td data-l="Item">${inp('mitems',i,'n',u.n)}</td><td data-l="Código">${inp('mitems',i,'k',u.k,'class="num"')}</td><td data-l="Receita">${inp('mitems',i,'r',u.r)}</td><td data-l="Observação">${inp('mitems',i,'o',u.o)}</td><td data-l="Preço" style="white-space:nowrap">${esc(mix(rnd(u.v)))}${u.bad&&u.bad.length?`<br><small style="color:#e0785a">Código não achado: ${esc(u.bad.join(', '))}</small>`:''}</td><td>${del('mitems',i)}</td></tr>`).join('')+'</tbody>'}
 function renderCfg(){
  $('#coins').innerHTML=cfg.rates.map((_,i)=>i+1).map(c=>`<label style="display:flex;gap:10px;align-items:center;margin:6px 0;white-space:nowrap">1 ${esc(cfg.coinN[c])} =<input class="num" type="number" min="1" data-rate="${c-1}" value="${cfg.rates[c-1]}">${esc(cfg.coinN[c-1])}</label>`).join('');
  $('#quals').innerHTML='<tr><th>Qualidade</th><th>Acréscimo %</th><th>Pó para chegar</th></tr>'+cfg.quals.map((q,i)=>`<tr><td>${inp('quals',i,'n',q.n)}</td><td>${inp('quals',i,'p',q.p,'class="num" type="number"')}</td><td>${inp('quals',i,'po',q.po,'class="num" type="number" min="0"')}</td></tr>`).join('');
@@ -613,6 +641,8 @@ function renderCfg(){
  $('#setDisc').value=cfg.setDisc;$('#round').value=cfg.round;$('#uqV').value=cfg.uqStep.v;$('#uqC').innerHTML=cs(cfg.uqStep.c);
  renderMats();renderItems();
  $('#uniqs').innerHTML='<thead><tr><th>Item</th><th>Preço</th><th>Moeda</th><th></th></tr></thead><tbody>'+cfg.uniqs.map((u,i)=>`<tr><td>${inp('uniqs',i,'n',u.n)}</td><td>${inp('uniqs',i,'v',u.v,'class="num" type="number" step="any" min="0"')}</td><td><select data-a="uniqs" data-i="${i}" data-k="c">${cs(u.c)}</select></td><td>${del('uniqs',i)}</td></tr>`).join('')+'</tbody>';
+ $('#mings').innerHTML='<thead><tr><th>Código</th><th>Ingrediente</th><th>Preço</th><th>Moeda</th><th></th></tr></thead><tbody>'+cfg.ming.map((u,i)=>`<tr><td data-l="Código">${inp('ming',i,'k',u.k,'class="num"')}</td><td data-l="Ingrediente">${inp('ming',i,'n',u.n)}</td><td data-l="Preço">${inp('ming',i,'v',u.v,'class="num" type="number" step="any" min="0"')}</td><td data-l="Moeda"><select data-a="ming" data-i="${i}" data-k="c">${cs(u.c)}</select></td><td>${del('ming',i)}</td></tr>`).join('')+'</tbody>';
+ mithTable();
  $('#buys').innerHTML='<thead><tr><th>Material</th><th>Preço</th><th>Moeda</th><th></th></tr></thead><tbody>'+cfg.buy.map((u,i)=>`<tr><td>${inp('buy',i,'n',u.n)}</td><td>${inp('buy',i,'v',u.v,'class="num" type="number" step="any" min="0"')}</td><td><select data-a="buy" data-i="${i}" data-k="c">${cs(u.c)}</select></td><td>${del('buy',i)}</td></tr>`).join('')+'</tbody>';
  $('#shields').innerHTML='<thead><tr><th>Item</th><th>Preço</th><th>Moeda</th><th></th></tr></thead><tbody>'+cfg.shields.map((u,i)=>`<tr><td>${inp('shields',i,'n',u.n)}</td><td>${inp('shields',i,'v',u.v,'class="num" type="number" step="any" min="0"')}</td><td><select data-a="shields" data-i="${i}" data-k="c">${cs(u.c)}</select></td><td>${del('shields',i)}</td></tr>`).join('')+'</tbody>';
 }
@@ -624,7 +654,7 @@ function renderRules(){
  $('#notesView').textContent=cfg.notes||'Nenhuma regra extra.';
  if(document.activeElement!==$('#notes'))$('#notes').value=cfg.notes;
 }
-const TXT=new Set(['n','g','w']);
+const TXT=new Set(['n','g','w','k','r','o']);
 const tab=$('#v-tabela');
 tab.addEventListener('input',e=>{if(!isOwner)return;const t=e.target;
  if(t.dataset.rate!=null)cfg.rates[t.dataset.rate]=Math.max(1,+t.value||1);
@@ -642,16 +672,18 @@ tab.addEventListener('input',e=>{if(!isOwner)return;const t=e.target;
  else if(t.id==='uqC')cfg.uqStep.c=+t.value;
  else if(t.id==='itSearch')return renderItems();else return;
  cfgChanged()});
-tab.addEventListener('change',e=>{const d=e.target.dataset;if(d.a==='mats'&&(d.k==='n'||d.k==='g')){renderMats();renderItems()}});
+tab.addEventListener('change',e=>{const d=e.target.dataset;if(d.a==='ming'||d.a==='mitems'){mithTable();renderMenu()}if(d.a==='mats'&&(d.k==='n'||d.k==='g')){renderMats();renderItems()}});
 tab.addEventListener('click',e=>{const t=e.target;if(!t.dataset.rm||!isOwner)return;const a=t.dataset.rm,i=+t.dataset.i;cfg[a].splice(i,1);
  if(a==='mats'){cfg.mats.forEach(m=>{if(m.u==i)m.u=-1;else if(m.u>i)m.u--});cfg.items.forEach(x=>x.no=(x.no||[]).filter(n=>n!=i).map(n=>n>i?n-1:n))}
  const key=a==='mats'?'m':'i';
- order=order.filter(L=>{const uses=(a==='mats'&&!isFix(L))||(a==='items'&&(L.k==='item'||(L.k==='upq'&&L.i>=0)))||(a==='skills'&&L.k==='skill')||(a==='uniqs'&&(L.k==='uniq'||L.k==='upu'||L.k==='uqq'))||(a==='shields'&&L.k==='shield');if(!uses)return true;if(L[key]===i)return false;if(L[key]>i)L[key]--;return true});
+ order=order.filter(L=>{const uses=(a==='mats'&&!isFix(L))||(a==='items'&&(L.k==='item'||(L.k==='upq'&&L.i>=0)))||(a==='skills'&&L.k==='skill')||(a==='uniqs'&&(L.k==='uniq'||L.k==='upu'||L.k==='uqq'))||(a==='shields'&&L.k==='shield')||(a==='mitems'&&L.k==='mith');if(!uses)return true;if(L[key]===i)return false;if(L[key]>i)L[key]--;return true});
  renderCfg();cfgChanged()});
 let dirty=0;
 $('#addMat').onclick=()=>{cfg.mats.push({n:'Novo material',c:1,m:1,f:0,u:-1,g:(cfg.mats[cfg.mats.length-1]||{}).g||'Modpack'});renderMats();renderItems();cfgChanged()};
 $('#addIt').onclick=()=>{$('#itSearch').value='';cfg.items.push({n:'Novo item',q:1,a:0,g:'Outros',no:[]});renderItems();cfgChanged()};
 $('#addSk').onclick=()=>{cfg.skills.push({w:(cfg.uniqs[0]||{}).n||'Arma única',n:'Nova habilidade',v:1,c:2});renderCfg();cfgChanged()};
+$('#addMing').onclick=()=>{cfg.ming.push({k:'novo',n:'Novo ingrediente',v:1,c:1});renderCfg();cfgChanged()};
+$('#addMit').onclick=()=>{cfg.mitems.push({g:'Armas',k:'',n:'Novo item de mithril',r:'1 mi',o:'',c:0});renderCfg();cfgChanged()};
 $('#addBuy').onclick=()=>{cfg.buy.push({n:'Novo material',v:1,c:1});renderCfg();cfgChanged()};
 $('#addSh').onclick=()=>{cfg.shields.push({n:'Novo escudo',v:1,c:1});renderCfg();cfgChanged()};
 $('#addUq').onclick=()=>{cfg.uniqs.push({n:'Novo item único',v:1,c:1});renderCfg();cfgChanged()};
